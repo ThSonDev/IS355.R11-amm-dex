@@ -1,0 +1,89 @@
+.faucet-menu summary,
+.faucet-panel button {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #dce4ee;
+  border-radius: 0.65rem;
+  background: white;
+  color: #154889;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.faucet-menu summary {
+  list-style: none;
+}
+
+.faucet-menu summary::after {
+  content: '▾';
+  margin-inline-start: 0.35rem;
+}
+
+.faucet-menu[open] summary,
+.faucet-menu summary:hover,
+.faucet-panel button:hover:not(:disabled) {
+  background: #e5efff;
+}
+
+.faucet-panel {
+  position: absolute;
+  z-index: 4;
+  inset-block-start: calc(100% + 0.5rem);
+  inset-inline-end: 0;
+  width: min(22rem, calc(100vw - 1.5rem));
+  padding: 0.9rem;
+  border: 1px solid #dce4ee;
+  border-radius: 0.75rem;
+  background: white;
+  box-shadow: 0 8px 24px #1624361a;
+}
+
+.faucet-panel p {
+  margin: 0;
+  color: #47566a;
+}
+
+.faucet-options {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.faucet-option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.faucet-clock-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.faucet-option + .faucet-option {
+  padding-block-start: 0.7rem;
+  border-block-start: 1px solid #dce4ee;
+}
+
+.faucet-status {
+  margin-block-start: 0.25rem;
+  color: #47566a;
+  font-size: 0.825rem;
+}
+
+.faucet-panel button:disabled {
+  color: #47566a;
+  background: #f1f5f9;
+  cursor: default;
+}
+
+.faucet-clock-error {
+  margin-block-end: 0.75rem;
+}

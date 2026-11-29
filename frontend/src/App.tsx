@@ -2,6 +2,7 @@ import { ConnectButton } from '@rainbow-me/rainbowkit'
 import { useAccount } from 'wagmi'
 import { TokenBalanceDemo } from './TokenBalanceDemo.tsx'
 import { walletConfig } from './wallet.ts'
+import { FaucetMenu } from './faucet/FaucetMenu.tsx'
 import './App.css'
 
 const pages = [
@@ -38,13 +39,14 @@ function App() {
             ))}
           </nav>
           <div className="wallet-controls">
+            <FaucetMenu />
             <ConnectButton accountStatus="address" chainStatus="name" showBalance={false} />
           </div>
         </div>
         <div role="status">
           {wrongNetwork && (
             <p className="network-warning">
-              Unsupported network. Switch to Anvil or Sepolia to use the DEX.
+              Unsupported network{chainId === undefined ? '' : ` (chain ID ${chainId})`}. Switch to Anvil or Sepolia to use the DEX.
             </p>
           )}
         </div>
