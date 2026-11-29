@@ -676,7 +676,7 @@ Khi chạy `--fresh`, xóa state Anvil và nhắc reset tài khoản MetaMask ("
 - [x] Forge test biên `votingDelay` (vote mở ở block propose + 2). *(SC-02: `test/DEXGovernor.t.sol`.)*
 - [x] Compile thử `DEXToken`, `StakingRewards.exit()`, `TestToken` với OZ v5. *(SC-15: `exit()` gọi `_withdraw` + `_getReward` nội bộ.)*
 - [ ] Chạy RainbowKit chỉ với connector injected khi tắt mạng.
-- [ ] So CID giữa Kubo và Pinata cho cùng một file (CIDv1, cùng cách chia khối).
+- [ ] So CID giữa Kubo và Pinata cho cùng một file (CIDv1, cùng cách chia khối): Chưa kiểm chứng thực tế trên Pinata (mới xác minh CIDv1 trên Kubo local; sẽ đối chiếu khi cấu hình `PINATA_JWT`).
 - [ ] Xin Sepolia ETH cho ví deployer và ví backend.
 
 ## 15. Lịch sử thay đổi
