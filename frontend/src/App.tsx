@@ -1,18 +1,18 @@
 import { ConnectButton } from '@rainbow-me/rainbowkit'
 import { useAccount } from 'wagmi'
-import { TokenBalanceDemo } from './TokenBalanceDemo.tsx'
+import { SwapPage } from './swap/SwapPage.tsx'
 import { walletConfig } from './wallet.ts'
 import './App.css'
 
 const pages = [
-  { path: '/swap', title: 'Swap', description: 'Exchange Token A and Token B.' },
+  { path: '/swap', title: 'Swap' },
   { path: '/pool', title: 'Pool', description: 'Manage liquidity and view pool activity.' },
   { path: '/governance', title: 'Governance', description: 'View and vote on fee proposals.' },
   { path: '/history', title: 'History', description: 'View your swaps and trade receipts.' },
 ]
 
 function App() {
-  const { chainId, isConnected } = useAccount()
+  const { address, chainId, isConnected } = useAccount()
   const wrongNetwork = isConnected && !walletConfig.chains.some((chain) => chain.id === chainId)
   const path = window.location.pathname.replace(/\/+$/, '') || '/swap'
   const page = pages.find((entry) => entry.path === path)
@@ -50,12 +50,18 @@ function App() {
         </div>
       </header>
 
-      <main className="main-content" id="main-content" tabIndex={-1}>
-        <section className="page-panel" aria-labelledby="page-title">
-          <h1 id="page-title">{page?.title ?? 'Page not found'}</h1>
-          {page ? <p>{page.description}</p> : <p><a href="/swap">Go to Swap</a></p>}
-          {page?.path === '/swap' && <TokenBalanceDemo />}
-        </section>
+      <main className={page?.path === '/swap' ? 'main-content swap-main' : 'main-content'} id="main-content" tabIndex={-1}>
+        {page?.path === '/swap' ? (
+          <>
+            <h1 className="swap-heading">Swap</h1>
+            <SwapPage key={`${chainId ?? ''}:${address ?? ''}`} />
+          </>
+        ) : (
+          <section className="page-panel" aria-labelledby="page-title">
+            <h1 id="page-title">{page?.title ?? 'Page not found'}</h1>
+            {page ? <p>{page.description}</p> : <p><a href="/swap">Go to Swap</a></p>}
+          </section>
+        )}
       </main>
     </>
   )
