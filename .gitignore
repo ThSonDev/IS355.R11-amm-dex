@@ -16,3 +16,6 @@ __pycache__/
 .venv/
 deployments/anvil.json
 deployments/*.addresses.json
+
+# Backend runtime state
+backend/data/

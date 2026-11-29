@@ -1,5 +1,9 @@
+import logging
 import httpx
 from backend.app.config import settings
+
+logger = logging.getLogger(__name__)
+
 
 class IPFSClient:
     def __init__(self, api_url: str = settings.ipfs_api, gateway_url: str = settings.ipfs_gateway):
@@ -25,5 +29,25 @@ class IPFSClient:
             resp = await client.get(f"{self.gateway_url}/ipfs/{cid}")
             resp.raise_for_status()
             return resp.content
+
+    async def pin_to_pinata(self, cid: str, name: str | None = None, jwt: str | None = None) -> bool:
+        token = (jwt if jwt is not None else settings.pinata_jwt).strip()
+        if not token or token.startswith("<"):
+            logger.debug("Bỏ qua pin Pinata cho %s (chưa cấu hình PINATA_JWT)", cid)
+            return False
+        payload: dict = {"hashToPin": cid}
+        if name:
+            payload["pinataMetadata"] = {"name": name}
+        headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+        try:
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                resp = await client.post("https://api.pinata.cloud/pinning/pinByHash", json=payload, headers=headers)
+                resp.raise_for_status()
+            logger.info("Đã pin CID %s lên Pinata", cid)
+            return True
+        except Exception as exc:
+            logger.warning("Pin Pinata thất bại cho %s (không chặn luồng chính): %s", cid, exc)
+            return False
+
 
 ipfs_client = IPFSClient()
