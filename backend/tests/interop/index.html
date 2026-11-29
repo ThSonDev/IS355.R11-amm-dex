@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8"><title>BE-11 Web Crypto Interop</title></head>
+<body style="font-family:sans-serif;max-width:800px;margin:20px auto">
+<h3>Python Envelope -> Web Crypto API</h3>
+<textarea id="env" rows="8" style="width:100%" placeholder="Dan JSON Envelope"></textarea>
+<textarea id="key" rows="2" style="width:100%" placeholder="Dan K (base64)"></textarea>
+<button id="btnK">Giai ma bang K (AES-GCM)</button>
+<textarea id="pem" rows="5" style="width:100%;margin-top:10px" placeholder="Dan Auditor Private Key PKCS#8 PEM"></textarea>
+<button id="btnRsa">Mo wrapAuditor (RSA-OAEP) & Giai ma</button>
+<pre id="out" style="background:#f4f4f5;padding:12px"></pre>
+<script>
+const b64 = s => Uint8Array.from(atob(s.trim()), c => c.charCodeAt(0));
+const der = p => b64(p.replace(/-----(BEGIN|END) PRIVATE KEY-----/g, "").replace(/\s+/g, ""));
+async function decAES(e, rawK) {
+  const k = await crypto.subtle.importKey("raw", rawK, {name: "AES-GCM"}, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({name: "AES-GCM", iv: b64(e.iv), tagLength: 128}, k, b64(e.ciphertext));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+btnK.onclick = async () => { try { out.textContent = JSON.stringify(await decAES(JSON.parse(env.value), b64(key.value)), null, 2); } catch (err) { out.textContent = "LOI: " + err.message; } };
+btnRsa.onclick = async () => { try {
+  const e = JSON.parse(env.value);
+  const rk = await crypto.subtle.importKey("pkcs8", der(pem.value), {name: "RSA-OAEP", hash: "SHA-256"}, false, ["decrypt"]);
+  const k = await crypto.subtle.decrypt({name: "RSA-OAEP"}, rk, b64(e.wrapAuditor));
+  out.textContent = JSON.stringify(await decAES(e, k), null, 2);
+} catch (err) { out.textContent = "LOI: " + err.message; } };
+</script></body></html>
