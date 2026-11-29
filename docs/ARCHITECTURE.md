@@ -256,7 +256,7 @@ Chi tiết hành vi (chốt khi làm SC-11, giống V2):
 
 ERC20 + ERC20Permit + ERC20Votes. Override bắt buộc trong OZ v5: `_update(...) override(ERC20, ERC20Votes)` và `nonces(...) override(ERC20Permit, Nonces)`.
 
-**Cung cố định 1.000.000 DEX** mint cho deployer khi deploy; không có hàm mint. Phân bổ lúc seed:
+**Cung cố định 1.000.000 DEX** mint cho deployer khi deploy; không có hàm mint. Constructor: `constructor(address recipient)` (deploy truyền địa chỉ deployer); name `"DEX Token"`, symbol `"DEX"`, hằng `TOTAL_SUPPLY`. Phân bổ lúc seed:
 
 | Nơi nhận | Tỷ lệ | Ghi chú |
 |---|---|---|
@@ -303,11 +303,23 @@ error InsufficientRewardBalance();               // không giữ đủ DEX cho r
 - Chỉ gọi khi `block.timestamp >= periodFinish`, không cộng dồn giữa kỳ, để đơn giản.
 - Contract phải đang giữ đủ DEX cho `rewardRate * duration`.
 
+**Kỳ thưởng đầu (seed):** 400.000 DEX, `duration = 30 days`. Kỳ này đủ dài để phủ từ lúc deploy Sepolia tới buổi báo cáo. Anvil chạy theo giờ thật, nên trước demo phải chạy `dev.sh --fresh`.
+
+**Hạn chế đã chấp nhận:** trong kỳ, khoảng thời gian không có ai stake (`totalSupply == 0`) thì không trả thưởng cho ai. Phần DEX tương ứng (khoảng 13.333 DEX/ngày với kỳ đầu) vẫn bị tính trong `_rewardsReserved`, nên không trả ra được và không dùng lại được cho kỳ sau. Contract không có hàm rút. Synthetix gốc cũng bỏ qua khoảng thời gian này. Nhóm giữ nguyên vì token chỉ để thử nghiệm và thiết kế đơn giản hơn; điểm này ghi vào phần hạn chế của báo cáo. Ngoài ra, phần dư do làm tròn `rate * duration` (dưới 2.592.000 wei) cũng nằm lại trong contract.
+
 ### 4.6 `DEXGovernor` + `TimelockController`
 
 **Sinh `DEXGovernor` bằng [OpenZeppelin Contracts Wizard](https://wizard.openzeppelin.com/#governor)** với bộ: Settings, CountingSimple, Votes, QuorumFraction, TimelockControl. Không viết override bằng tay.
 
 Clock của ERC20Votes mặc định là `block.number`, nên mọi tham số tính theo **block**.
+
+Thay đổi duy nhất so với code Wizard: ba tham số Settings truyền qua constructor (kiểu dữ liệu theo `GovernorSettings` của OZ v5.7):
+
+```solidity
+constructor(IVotes token, TimelockController timelock,
+            uint48 votingDelay, uint32 votingPeriod, uint256 proposalThreshold)
+// GovernorVotesQuorumFraction(4) cố định; name = "DEXGovernor"
+```
 
 | Tham số | Anvil (block 2s) | Sepolia (~12s/block) |
 |---|---|---|
@@ -380,7 +392,7 @@ Ví demo dùng các tài khoản mặc định của Anvil: #0 Admin/Deployer, #
 | StakingRewards | `REWARD_DISTRIBUTOR` | Deployer (để nạp kỳ thưởng đầu) + Timelock | Deployer **renounce**; còn Timelock |
 | Timelock | `PROPOSER`, `CANCELLER` | Governor | Governor |
 | Timelock | `EXECUTOR` | `address(0)` = ai cũng được | như cũ |
-| Timelock | `DEFAULT_ADMIN` | Deployer | **Renounce** |
+| Timelock | `DEFAULT_ADMIN` | Deployer + chính Timelock | Deployer **renounce**; còn chính Timelock** |
 | DEXRegistry | `DEFAULT_ADMIN` | Ví Admin (#0) | Ví Admin (#0)* |
 | DEXRegistry | `TOKEN_LIST_MANAGER` | Ví Admin (#0) | Ví Admin (#0) |
 | DEXRegistry | `RECEIPT_ISSUER` | Ví Backend (#5) | Ví Backend (#5) |
@@ -388,6 +400,10 @@ Ví demo dùng các tài khoản mặc định của Anvil: #0 Admin/Deployer, #
 | DEXToken, DEXGovernor | không có role admin | - | - |
 
 \* Registry không giữ tài sản. Admin của Registry là ví riêng (không phải Timelock) để demo cấp/thu hồi role trong vài giây. Bản production nên chuyển cho Timelock (ghi trong báo cáo).
+
+\*\* `TimelockController` của OZ v5 tự cấp `DEFAULT_ADMIN` cho chính nó trong constructor. Sau khi deployer renounce, muốn đổi role của Timelock chỉ có cách tạo proposal và chờ thực thi.
+
+Sau seed, `StakingRewards` chỉ còn **Timelock** vừa là admin vừa là `REWARD_DISTRIBUTOR`: mở kỳ thưởng mới phải qua proposal. Deployer không còn giữ DEX (40% đã chuyển vào `StakingRewards`).
 
 ## 5. IPFS và phân quyền
 
@@ -581,7 +597,7 @@ ABI và địa chỉ được export sau mỗi lần deploy vào `deployments/<c
 
 1. `anvil --block-time 2 --state .anvil/state.json` (giữ nguyên địa chỉ và nonce qua các lần khởi động; tránh lỗi nonce của MetaMask).
 2. Nếu chưa có `deployments/anvil.json`, hoặc chạy với `--fresh`: `forge script Deploy.s.sol` rồi `Seed.s.sol`. Seed chỉ làm phần on-chain:
-   - mint token cho các ví demo;
+   - mint token cho các ví demo (mỗi token: #1 LP 100.000, #2 Trader 10.000, #3 Community 10.000);
    - nạp thanh khoản 10.000/10.000;
    - nạp reward vào Staking;
    - phân bổ DEX và delegate;
@@ -656,14 +672,20 @@ Khi chạy `--fresh`, xóa state Anvil và nhắc reset tài khoản MetaMask ("
 
 ## 14. Kiểm chứng trước khi chốt interface (15/11)
 
-- [ ] Sinh `DEXGovernor` bằng OZ Wizard v5. Đối chiếu kiểu tham số của `GovernorSettings` và danh sách override.
-- [ ] Forge test biên `votingDelay` (vote mở ở block propose + 2).
-- [ ] Compile thử `DEXToken`, `StakingRewards.exit()`, `TestToken` với OZ v5.
+- [x] Sinh `DEXGovernor` bằng OZ Wizard v5. Đối chiếu kiểu tham số của `GovernorSettings` và danh sách override. *(SC-02: `uint48`/`uint32`/`uint256`; override: `state`, `proposalNeedsQueuing`, `proposalThreshold`, `_queueOperations`, `_executeOperations`, `_cancel`, `_executor`.)*
+- [x] Forge test biên `votingDelay` (vote mở ở block propose + 2). *(SC-02: `test/DEXGovernor.t.sol`.)*
+- [x] Compile thử `DEXToken`, `StakingRewards.exit()`, `TestToken` với OZ v5. *(SC-15: `exit()` gọi `_withdraw` + `_getReward` nội bộ.)*
 - [ ] Chạy RainbowKit chỉ với connector injected khi tắt mạng.
-- [ ] So CID giữa Kubo và Pinata cho cùng một file (CIDv1, cùng cách chia khối).
+- [ ] So CID giữa Kubo và Pinata cho cùng một file (CIDv1, cùng cách chia khối): Chưa kiểm chứng thực tế trên Pinata (mới xác minh CIDv1 trên Kubo local; sẽ đối chiếu khi cấu hình `PINATA_JWT`).
 - [ ] Xin Sepolia ETH cho ví deployer và ví backend.
 
 ## 15. Lịch sử thay đổi
+
+**SC-02 (2026-11-26)**, kiểm chứng OZ v5.7 cho Governor và DEXToken:
+
+- Ghi chữ ký constructor của `DEXGovernor` (4.6): `votingDelay` là `uint48`, `votingPeriod` là `uint32`, `proposalThreshold` là `uint256`.
+- Xác nhận override của `DEXToken` khớp 4.4 (`_update`, `nonces`); Wizard không chọn clock theo timestamp, giữ `block.number`.
+- Xác nhận bằng test: vote ở block propose + 1 revert (Pending), ở propose + 2 được (Active); quorum 4% = 40.000 DEX.
 
 **v0.3 (2026-11-12)**, khi viết interface (SC-01):
 
