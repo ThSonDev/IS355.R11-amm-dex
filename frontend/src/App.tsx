@@ -2,6 +2,7 @@ import { ConnectButton } from '@rainbow-me/rainbowkit'
 import { useAccount } from 'wagmi'
 import { TokenBalanceDemo } from './TokenBalanceDemo.tsx'
 import { walletConfig } from './wallet.ts'
+import { PoolPage } from './pool/PoolPage.tsx'
 import './App.css'
 
 const pages = [
@@ -53,9 +54,10 @@ function App() {
       <main className="main-content" id="main-content" tabIndex={-1}>
         <section className="page-panel" aria-labelledby="page-title">
           <h1 id="page-title">{page?.title ?? 'Page not found'}</h1>
-          {page ? <p>{page.description}</p> : <p><a href="/swap">Go to Swap</a></p>}
+          {page ? page.path !== '/pool' && <p>{page.description}</p> : <p><a href="/swap">Go to Swap</a></p>}
           {page?.path === '/swap' && <TokenBalanceDemo />}
         </section>
+        {page?.path === '/pool' && <div className="pool-page"><PoolPage /></div>}
       </main>
     </>
   )

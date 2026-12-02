@@ -1,0 +1,178 @@
+.main-content:has(.pool-page) {
+  max-width: 66rem;
+}
+
+.main-content:has(.pool-page) > .page-panel {
+  padding: 0 0 1.25rem;
+  border: 0;
+  background: transparent;
+}
+
+.pool-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.pool-card {
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid #dce4ee;
+  border-radius: 1rem;
+  background: #fff;
+}
+
+.pool-card h2 {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+}
+
+.pool-options,
+.pool-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pool-inputs,
+.pool-removal {
+  margin-block-start: 1rem;
+}
+
+.pool-field {
+  display: grid;
+  flex: 1 1 10rem;
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0.85rem;
+  border: 1px solid #dce4ee;
+  border-radius: 0.65rem;
+  background: #f8fafc;
+  color: #47566a;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.pool-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  border: 0;
+  background: transparent;
+  color: #162436;
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 650;
+}
+
+.pool-field small {
+  font-size: 0.8125rem;
+}
+
+.pool-field:has([aria-invalid='true']) {
+  border-color: #8b2531;
+}
+
+.pool-options button,
+.pool-primary,
+.pool-slippage select {
+  min-height: 2.75rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid #dce4ee;
+  border-radius: 0.55rem;
+  background: #fff;
+  color: #154889;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+}
+
+.pool-options button[aria-pressed='true'],
+.pool-options button:hover:not(:disabled) {
+  border-color: #a2bde1;
+  background: #e5efff;
+}
+
+.pool-primary {
+  width: 100%;
+  margin-block-start: 1rem;
+  border-color: #174e92;
+  background: #174e92;
+  color: #fff;
+}
+
+.pool-primary:hover:not(:disabled) {
+  background: #123f78;
+}
+
+.pool-card button:disabled {
+  border-color: #dce4ee;
+  background: #f1f5f9;
+  color: #47566a;
+  cursor: default;
+}
+
+.pool-removal label,
+.pool-slippage,
+.pool-values > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.45rem 0.65rem;
+}
+
+.pool-removal input {
+  display: block;
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  accent-color: #174e92;
+}
+
+.pool-removal output,
+.pool-values dd {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.pool-values {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0 0;
+}
+
+.pool-values dt,
+.pool-note,
+.pool-slippage {
+  color: #47566a;
+}
+
+.pool-values dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.pool-slippage {
+  margin-block-start: 1rem;
+  padding-block-start: 0.85rem;
+  border-block-start: 1px solid #dce4ee;
+}
+
+.pool-minimums {
+  font-size: 0.875rem;
+}
+
+.pool-error {
+  padding: 0.65rem;
+  border-radius: 0.5rem;
+  background: #fdedf0;
+  color: #8b2531;
+}
+
+@media (max-width: 46rem) {
+  .pool-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

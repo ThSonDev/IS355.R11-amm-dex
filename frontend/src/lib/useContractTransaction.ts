@@ -24,8 +24,6 @@ export function useContractTransaction() {
         toasts.publish({ id, label, update })
       })
     },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['readContract'] })
-    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['readContract'] }),
   })
 }
