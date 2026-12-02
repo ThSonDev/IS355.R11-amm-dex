@@ -1,0 +1,39 @@
+.pool-farm {
+  grid-column: 1 / -1;
+}
+
+.farm-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.farm-metrics {
+  margin-block-start: 0;
+}
+
+.farm-amount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-start: 0.85rem;
+}
+
+.farm-payouts {
+  margin-block-start: 0.75rem;
+}
+
+.farm-note {
+  margin: 0.75rem 0 0;
+  color: #47566a;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 46rem) {
+  .farm-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

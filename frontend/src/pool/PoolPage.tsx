@@ -16,6 +16,7 @@ import {
 } from './liquidity.ts'
 import type { Amounts, PoolContracts } from './liquidity.ts'
 import { PoolDashboard } from './PoolDashboard.tsx'
+import { PoolFarm } from './PoolFarm.tsx'
 import { metrics, saveFeeBaseline } from './poolMetrics.ts'
 import './PoolPage.css'
 
@@ -58,20 +59,24 @@ export function PoolPage() {
   const tokenB = getContract(selected, 'TokenB')
   const pair = getContract(selected, 'AMMPair')
   const router = getContract(selected, 'AMMRouter')
+  const staking = getContract(selected, 'StakingRewards')
+  const dex = getContract(selected, 'DEXToken')
   if (!tokenA || !tokenB || !pair || !router) return <p role="status">This deployment is missing liquidity contracts.</p>
 
   return (
     <LiquidityForm key={`${selected.chainId}:${account.address}`} chainId={selected.chainId}
       wallet={account.address} deployBlock={selected.deployBlock} contracts={{ tokenA, tokenB, pair, router }}
+      staking={staking && dex ? staking.address : undefined}
     />
   )
 }
 
-function LiquidityForm({ chainId, wallet, deployBlock, contracts }: {
+function LiquidityForm({ chainId, wallet, deployBlock, contracts, staking }: {
   chainId: number
   wallet: Address
   deployBlock: number
   contracts: PoolContracts
+  staking?: Address
 }) {
   const [mode, setMode] = useState<'add' | 'remove'>('add')
   const [inputs, setInputs] = useState<[string, string]>(['', ''])
@@ -303,6 +308,12 @@ function LiquidityForm({ chainId, wallet, deployBlock, contracts }: {
         <PoolDashboard chainId={chainId} pair={contracts.pair} deployBlock={deployBlock}
           wallet={wallet} liquidity={walletLp.data} snapshot={pool}
         />
+      )}
+      {staking ? <PoolFarm chainId={chainId} wallet={wallet} staking={staking} /> : (
+        <section className="pool-card pool-farm" aria-labelledby="unavailable-farm-heading">
+          <h2 id="unavailable-farm-heading">Farm</h2>
+          <p>Farm contracts are unavailable on this deployment.</p>
+        </section>
       )}
     </div>
   )
