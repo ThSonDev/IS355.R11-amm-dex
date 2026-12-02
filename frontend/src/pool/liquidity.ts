@@ -11,32 +11,57 @@ export type PoolContracts = {
   pair: DeployedContract
   router: DeployedContract
 }
-export type PoolSnapshot = {
+export type PoolAccounting = {
   reserves: Amounts
-  holdings: Amounts
   supply: bigint
+  fees: Amounts
+  feeBps: bigint
+}
+export type PoolSnapshot = PoolAccounting & {
+  blockNumber: bigint
+  blockHash: `0x${string}`
+  parentHash: `0x${string}`
+  timestamp: bigint
+  holdings: Amounts
   minimumLiquidity: bigint
   heldLp: bigint
 }
 
 const BPS = 10_000n
 
+export async function readPoolAccounting(config: Config, chainId: number, pair: DeployedContract, blockNumber: bigint): Promise<PoolAccounting> {
+  const at = { chainId, blockNumber }
+  const [reserves, supply, feeA, feeB, rate] = await Promise.all([
+    readContract(config, { ...pair, ...at, functionName: 'getReserves' }),
+    readContract(config, { ...at, address: pair.address, abi: erc20Abi, functionName: 'totalSupply' }),
+    readContract(config, { ...pair, ...at, functionName: 'feeAccrued0' }),
+    readContract(config, { ...pair, ...at, functionName: 'feeAccrued1' }),
+    readContract(config, { ...pair, ...at, functionName: 'feeBps' }),
+  ])
+  if (!Array.isArray(reserves) || typeof reserves[0] !== 'bigint' || typeof reserves[1] !== 'bigint'
+    || typeof feeA !== 'bigint' || typeof feeB !== 'bigint' || (typeof rate !== 'bigint' && typeof rate !== 'number')) {
+    throw new Error('Unexpected accounting response from the pool.')
+  }
+  return { reserves: [reserves[0], reserves[1]], supply, fees: [feeA, feeB], feeBps: BigInt(rate) }
+}
+
 export async function readPoolSnapshot(config: Config, chainId: number, pool: PoolContracts): Promise<PoolSnapshot> {
   const block = await getBlock(config, { chainId, blockTag: 'latest' })
   const at = { chainId, blockNumber: block.number }
-  const [reserves, supply, minimumLiquidity, heldLp, balanceA, balanceB] = await Promise.all([
-    readContract(config, { ...pool.pair, ...at, functionName: 'getReserves' }),
-    readContract(config, { ...at, address: pool.pair.address, abi: erc20Abi, functionName: 'totalSupply' }),
+  const [accounting, minimumLiquidity, heldLp, balanceA, balanceB] = await Promise.all([
+    readPoolAccounting(config, chainId, pool.pair, block.number),
     readContract(config, { ...pool.pair, ...at, functionName: 'MINIMUM_LIQUIDITY' }),
     ...[pool.pair, pool.tokenA, pool.tokenB].map(({ address }) => readContract(config, {
       ...at, address, abi: erc20Abi, functionName: 'balanceOf', args: [pool.pair.address],
     })),
   ])
-  if (!Array.isArray(reserves) || typeof reserves[0] !== 'bigint' || typeof reserves[1] !== 'bigint'
-    || typeof minimumLiquidity !== 'bigint' || heldLp === undefined || balanceA === undefined || balanceB === undefined) {
+  if (typeof minimumLiquidity !== 'bigint' || heldLp === undefined || balanceA === undefined || balanceB === undefined) {
     throw new Error('Unexpected response from the pool.')
   }
-  return { reserves: [reserves[0], reserves[1]], holdings: [balanceA, balanceB], supply, minimumLiquidity, heldLp }
+  return {
+    ...accounting, blockNumber: block.number, blockHash: block.hash, parentHash: block.parentHash,
+    timestamp: block.timestamp, holdings: [balanceA, balanceB], minimumLiquidity, heldLp,
+  }
 }
 
 export async function quoteCounterpart(config: Config, chainId: number, router: DeployedContract, amount: bigint, reserves: Amounts) {
@@ -47,7 +72,7 @@ export async function quoteCounterpart(config: Config, chainId: number, router: 
   return result
 }
 
-function squareRoot(value: bigint) {
+export function squareRoot(value: bigint) {
   if (value < 2n) return value
   let root = value
   let next = (root + 1n) / 2n

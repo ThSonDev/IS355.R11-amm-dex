@@ -3,6 +3,7 @@ import { skipToken, useQuery } from '@tanstack/react-query'
 import { useCallback, useState } from 'react'
 import { useAccount, useConfig, useWatchBlockNumber } from 'wagmi'
 import { getBlock } from 'wagmi/actions'
+import { sepolia } from 'wagmi/chains'
 import type { Address } from 'viem'
 import { getContract, getDeployment } from '../lib/deployments.ts'
 import { describeContractError } from '../lib/contractErrors.ts'
@@ -10,10 +11,12 @@ import { formatTokenAmount, parseTokenAmount } from '../lib/tokenAmounts.ts'
 import { useContractTransaction } from '../lib/useContractTransaction.ts'
 import { useTokenAllowance, useTokenBalance } from '../lib/useToken.ts'
 import {
-  displayLiquidityAmount, minimumAfterSlippage, previewDeposit, quoteCounterpart, readPoolSnapshot,
+  displayLiquidityAmount, minimumAfterSlippage, previewDeposit, quoteCounterpart, readPoolAccounting, readPoolSnapshot,
   shareOfPool, underlyingAmounts,
 } from './liquidity.ts'
 import type { Amounts, PoolContracts } from './liquidity.ts'
+import { PoolDashboard } from './PoolDashboard.tsx'
+import { metrics, saveFeeBaseline } from './poolMetrics.ts'
 import './PoolPage.css'
 
 const percentages = [25, 50, 75, 100]
@@ -59,12 +62,17 @@ export function PoolPage() {
 
   return (
     <LiquidityForm key={`${selected.chainId}:${account.address}`} chainId={selected.chainId}
-      wallet={account.address} contracts={{ tokenA, tokenB, pair, router }}
+      wallet={account.address} deployBlock={selected.deployBlock} contracts={{ tokenA, tokenB, pair, router }}
     />
   )
 }
 
-function LiquidityForm({ chainId, wallet, contracts }: { chainId: number; wallet: Address; contracts: PoolContracts }) {
+function LiquidityForm({ chainId, wallet, deployBlock, contracts }: {
+  chainId: number
+  wallet: Address
+  deployBlock: number
+  contracts: PoolContracts
+}) {
   const [mode, setMode] = useState<'add' | 'remove'>('add')
   const [inputs, setInputs] = useState<[string, string]>(['', ''])
   const [edited, setEdited] = useState<0 | 1>(0)
@@ -137,11 +145,22 @@ function LiquidityForm({ chainId, wallet, contracts }: { chainId: number; wallet
     const args = add
       ? [desired[0], desired[1], minA, minB, wallet, deadline]
       : [lpToRemove, minA, minB, wallet, deadline]
-    await transaction.mutateAsync({
+    const receipt = await transaction.mutateAsync({
       account: wallet, chainId, label: add ? 'Add liquidity' : 'Remove liquidity',
       contract: 'AMMRouter', functionName: add ? 'addLiquidity' : 'removeLiquidity', args,
     })
-    if (add) setInputs(['', ''])
+    if (add) {
+      setInputs(['', ''])
+      if (chainId === sepolia.id) {
+        try {
+          const accounting = await readPoolAccounting(config, chainId, contracts.pair, receipt.blockNumber)
+          const fees = metrics(accounting).feesInB
+          if (fees !== undefined) saveFeeBaseline(chainId, contracts.pair.address, wallet, fees)
+        } catch {
+          // The deposit is confirmed. The fee estimate can remain unavailable.
+        }
+      }
+    }
   }
 
   async function run(action: () => Promise<unknown>) {
@@ -280,6 +299,11 @@ function LiquidityForm({ chainId, wallet, contracts }: { chainId: number; wallet
           <div><dt>Underlying TKB</dt><dd><Amount value={position?.[1]} symbol="TKB" /></dd></div>
         </dl>
       </section>
+      {pool && (
+        <PoolDashboard chainId={chainId} pair={contracts.pair} deployBlock={deployBlock}
+          wallet={wallet} liquidity={walletLp.data} snapshot={pool}
+        />
+      )}
     </div>
   )
 }
