@@ -19,6 +19,7 @@ export type SwapQuoteRequest = {
 
 export type SwapQuote = {
   amountOut: bigint
+  reserveIn: bigint
   blockTimestamp: bigint
   fee: bigint
   feeBps: bigint
@@ -54,6 +55,7 @@ export async function readSwapQuote(config: Config, request: SwapQuoteRequest): 
 
   return {
     amountOut,
+    reserveIn,
     blockTimestamp: block.timestamp,
     fee: amountIn * feeBps / BPS,
     feeBps,
