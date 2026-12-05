@@ -1,4 +1,4 @@
-import type { Hash } from 'viem'
+import type { Address, Hash } from 'viem'
 import { waitForTransactionReceipt } from 'viem/actions'
 import type { Config } from 'wagmi'
 import { getAccount, getBytecode, simulateContract, writeContract } from 'wagmi/actions'
@@ -10,6 +10,8 @@ export type ContractTransaction = {
   functionName: string
   args?: readonly unknown[]
   value?: bigint
+  chainId?: number
+  account?: Address
 }
 
 type Submitted = { hash: Hash; chainId: number }
@@ -33,6 +35,12 @@ export async function executeContractTransaction(
     const { address: account, chainId, connector } = getAccount(config)
     if (!account || chainId === undefined || !connector) {
       throw new TransactionError('Hãy kết nối ví trước khi gửi giao dịch.')
+    }
+    if (
+      (transaction.chainId !== undefined && transaction.chainId !== chainId)
+      || (transaction.account !== undefined && transaction.account !== account)
+    ) {
+      throw new TransactionError('Ví hoặc mạng đã thay đổi. Hãy kiểm tra lại trước khi gửi.')
     }
     const deployment = getDeployment(chainId)
     if (deployment.status !== 'ready') throw new TransactionError(deployment.message)

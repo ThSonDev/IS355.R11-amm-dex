@@ -20,6 +20,13 @@ const messages: Record<string, string> = {
   ZeroAmount: 'Số lượng phải lớn hơn 0.',
 }
 
+export function getContractRevertData(error: unknown) {
+  const cause = error instanceof BaseError ? error : error instanceof Error ? error.cause : undefined
+  if (!(cause instanceof BaseError)) return undefined
+  const reverted = cause.walk((entry) => entry instanceof ContractFunctionRevertedError)
+  return reverted instanceof ContractFunctionRevertedError ? reverted.data : undefined
+}
+
 export function describeContractError(error: unknown, fallback: string): string {
   if (!(error instanceof BaseError)) return fallback
 
@@ -28,7 +35,6 @@ export function describeContractError(error: unknown, fallback: string): string 
     return 'Bạn đã từ chối yêu cầu ký trong ví.'
   }
 
-  const reverted = error.walk((cause) => cause instanceof ContractFunctionRevertedError)
-  const name = reverted instanceof ContractFunctionRevertedError ? reverted.data?.errorName : undefined
+  const name = getContractRevertData(error)?.errorName
   return name && Object.hasOwn(messages, name) ? messages[name] : fallback
 }

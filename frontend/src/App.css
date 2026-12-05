@@ -63,6 +63,12 @@
 }
 
 .wallet-controls {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
   margin-inline-start: auto;
 }
 
@@ -83,7 +89,7 @@
   font-size: 0.9375rem;
 }
 
-.site-header [role='status'] {
+.site-header > [role='status'] {
   padding-inline: clamp(0.75rem, 4vw, 2rem);
 }
 
