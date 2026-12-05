@@ -112,22 +112,6 @@
   line-height: 1.55;
 }
 
-.token-demo {
-  margin-block-start: 1.5rem;
-  padding-block-start: 1rem;
-  border-block-start: 1px solid #dce4ee;
-}
-
-.token-demo h2 {
-  margin: 0;
-  font-size: 1rem;
-}
-
-.token-demo p {
-  margin-block-start: 0.35rem;
-  overflow-wrap: anywhere;
-}
-
 @media (max-width: 46rem) {
   .site-nav {
     order: 1;

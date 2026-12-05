@@ -50,4 +50,4 @@ Common simulation reverts and wallet rejection get Vietnamese messages. If confi
 
 ## Local smoke check
 
-Open `/swap`, connect a local wallet on Anvil, and read **TKA balance**. Compare it with a direct `TokenA.balanceOf(wallet)` call using the address in `deployments/anvil.json`. Switching accounts changes the query, and disconnecting shows the connect prompt.
+Open `/swap`, connect a local wallet on Anvil, and check the TKA balance in the token form. Compare it with a direct `TokenA.balanceOf(wallet)` call using the address in `deployments/anvil.json`. Switching accounts changes the query, and disconnecting shows the connect prompt.
