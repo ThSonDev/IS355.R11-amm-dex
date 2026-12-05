@@ -3,6 +3,7 @@ import { useAccount } from 'wagmi'
 import { SwapPage } from './swap/SwapPage.tsx'
 import { walletConfig } from './wallet.ts'
 import { FaucetMenu } from './faucet/FaucetMenu.tsx'
+import { PoolPage } from './pool/PoolPage.tsx'
 import './App.css'
 
 const pages = [
@@ -57,6 +58,13 @@ function App() {
           <>
             <h1 className="swap-heading">Swap</h1>
             <SwapPage key={`${chainId ?? ''}:${address ?? ''}`} />
+          </>
+        ) : page?.path === '/pool' ? (
+          <>
+            <section className="page-panel" aria-labelledby="page-title">
+              <h1 id="page-title">{page.title}</h1>
+            </section>
+            <div className="pool-page"><PoolPage /></div>
           </>
         ) : (
           <section className="page-panel" aria-labelledby="page-title">

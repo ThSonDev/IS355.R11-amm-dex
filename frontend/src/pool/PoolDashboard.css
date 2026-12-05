@@ -1,0 +1,65 @@
+.pool-dashboard {
+  grid-column: 1 / -1;
+  margin-block-start: 0.5rem;
+}
+
+.pool-dashboard > h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.45rem;
+}
+
+.pool-dashboard-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.pool-dashboard h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.dashboard-note {
+  margin: 0.85rem 0 0;
+  color: #47566a;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.dashboard-note + .pool-options {
+  margin-block-start: 0.75rem;
+}
+
+.dashboard-comparison {
+  width: 100%;
+  margin-block-start: 0.85rem;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.85rem;
+}
+
+.dashboard-comparison th,
+.dashboard-comparison td {
+  padding: 0.65rem 0.25rem;
+  border-block-end: 1px solid #dce4ee;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-comparison th:first-child {
+  width: 34%;
+  text-align: start;
+  color: #47566a;
+  font-weight: 600;
+}
+
+.dashboard-comparison td {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 46rem) {
+  .pool-dashboard-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
