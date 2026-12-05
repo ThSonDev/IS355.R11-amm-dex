@@ -54,6 +54,12 @@ class MemoStore:
         if ev is not None:
             ev.set()
 
+    def delete_memo(self, tx_hash: str) -> None:
+        key = tx_hash.lower()
+        self._events.pop(key, None)
+        if self._memos.pop(key, None) is not None:
+            self._persist()
+
     def get_memo(self, tx_hash: str) -> Optional[str]:
         return self._memos.get(tx_hash.lower())
 

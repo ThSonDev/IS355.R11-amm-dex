@@ -11,6 +11,7 @@ from backend.app.crypto import (
     decrypt_receipt_envelope_as_auditor,
     decrypt_receipt_envelope_with_key,
     derive_receipt_key,
+    encrypt_aes_gcm,
     unwrap_key_for_auditor,
     wrap_key_for_auditor,
 )
@@ -35,6 +36,19 @@ def test_hkdf_deterministic_and_txhash_isolation():
     assert len(k1_a) == 32
     assert k1_a == k1_b
     assert k1_a != k2
+
+
+def test_hkdf_known_answer():
+    k = derive_receipt_key(bytes(range(32)).hex(), "0x" + "ab" * 32)
+    assert k.hex() == "03d31d9c2b87d3c3ca5292c174700f2c4964bd20874b6bc810ff14042d9ed566"
+
+
+def test_same_key_encryptions_use_different_iv():
+    key = secrets.token_bytes(32)
+    iv1, ct1 = encrypt_aes_gcm(b"same plaintext", key)
+    iv2, ct2 = encrypt_aes_gcm(b"same plaintext", key)
+    assert iv1 != iv2
+    assert ct1 != ct2
 
 
 def test_rsa_oaep_wrap_and_unwrap_key(auditor_rsa_keypair):
