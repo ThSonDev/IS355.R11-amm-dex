@@ -503,6 +503,18 @@ Chạy trên laptop, `localhost:8000`. Ví backend là tài khoản riêng (#5),
 | `scripts/publish_tokenlist.py` | Upload logo + Token List lên Kubo, gọi `Registry.setTokenList` bằng ví Admin |
 | `audit_cli.py` | Auditor giải mã biên lai bằng RSA private key |
 
+**Thông điệp ký cho `POST /receipts/memo`** (EIP-191 `personal_sign`; hàm `build_memo_sign_message`). Đúng ba dòng, ngăn bằng `\n`, không có `\n` cuối, `txHash` viết thường, `memo` giữ nguyên từng ký tự:
+
+```
+IS355 AMM DEX Receipt Memo
+txHash: 0x<64 hex thường>
+memo: <memo>
+```
+
+Frontend gọi `signMessage({ message })` với đúng chuỗi này; backend khôi phục người ký bằng `encode_defunct(text=...)` rồi so với `from` của tx. Sửa chuỗi ở một phía mà không sửa phía kia thì mọi memo bị từ chối.
+
+Memo lưu trong `memos.json` chỉ để chờ biên lai: listener **xóa memo** sau khi `attachReceipt` được xác nhận, và chỉ **ghi con trỏ block** sau lúc đó (lỗi gửi thì block đó được xử lý lại ở lượt poll sau; Registry chặn trùng).
+
 Bí mật trong `.env` (không commit): `RECEIPT_ISSUER_PRIVATE_KEY`, `SERVER_MASTER_KEY`, `PINATA_JWT`, `AUDITOR_PUBLIC_KEY_PATH`.
 
 ## 7. Frontend
