@@ -405,6 +405,16 @@ Ví demo dùng các tài khoản mặc định của Anvil: #0 Admin/Deployer, #
 
 Sau seed, `StakingRewards` chỉ còn **Timelock** vừa là admin vừa là `REWARD_DISTRIBUTOR`: mở kỳ thưởng mới phải qua proposal. Deployer không còn giữ DEX (40% đã chuyển vào `StakingRewards`).
 
+**Trên Sepolia (chốt 28/11):** chỉ có 2 ví, là Deployer và Backend. Không có các ví #1–#4.
+
+- Thứ tự deploy và các role giống hệt Anvil.
+- **Seed:**
+  - Deployer nạp 10.000/10.000 TKA/TKB vào bể.
+  - 40% DEX vào `StakingRewards` và mở kỳ thưởng 30 ngày; 30% DEX vào Timelock.
+  - **30% DEX còn lại Deployer giữ và tự delegate**, đủ để một mình chạy trọn một vòng governance trong video.
+- **Ví Backend:** nhận `RECEIPT_ISSUER`. Seed chỉ đọc địa chỉ public của ví này từ biến `BACKEND_ADDRESS`, không bao giờ đọc key.
+- `AUDITOR` vẫn chưa cấp, giống Anvil.
+
 ## 5. IPFS và phân quyền
 
 IPFS là mạng công khai: ai có CID đều tải được file. Vì vậy:
