@@ -1,5 +1,6 @@
 import { ConnectButton } from '@rainbow-me/rainbowkit'
 import { useAccount } from 'wagmi'
+import { TokenBalanceDemo } from './TokenBalanceDemo.tsx'
 import { walletConfig } from './wallet.ts'
 import './App.css'
 
@@ -53,6 +54,7 @@ function App() {
         <section className="page-panel" aria-labelledby="page-title">
           <h1 id="page-title">{page?.title ?? 'Page not found'}</h1>
           {page ? <p>{page.description}</p> : <p><a href="/swap">Go to Swap</a></p>}
+          {page?.path === '/swap' && <TokenBalanceDemo />}
         </section>
       </main>
     </>

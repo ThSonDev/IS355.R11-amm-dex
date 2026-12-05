@@ -1,0 +1,50 @@
+.transaction-toasts {
+  position: fixed;
+  z-index: 5;
+  inset-inline-end: 1rem;
+  inset-block-end: 1rem;
+  display: grid;
+  gap: 0.5rem;
+  width: min(26rem, calc(100% - 2rem));
+  max-height: 60dvh;
+  overflow: auto;
+}
+
+.transaction-toast {
+  position: relative;
+  padding: 0.85rem 2.5rem 0.85rem 0.85rem;
+  border: 1px solid #dce4ee;
+  border-radius: 0.65rem;
+  background: #fff;
+  color: #154889;
+  overflow-wrap: anywhere;
+}
+
+.transaction-toast[data-phase='success'] {
+  color: #166345;
+}
+
+.transaction-toast[data-phase='error'] {
+  color: #8b2531;
+}
+
+.transaction-toast p,
+.transaction-toast code,
+.transaction-toast a {
+  display: block;
+  margin: 0.4rem 0 0;
+  font-size: 0.875rem;
+}
+
+.transaction-toast button {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-end: 0.5rem;
+  padding: 0.15rem 0.4rem;
+  border: 0;
+  border-radius: 0.25rem;
+  background: #f1f5f9;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
