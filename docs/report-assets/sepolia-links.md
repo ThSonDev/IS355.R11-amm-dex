@@ -20,4 +20,6 @@
 
 ## Contract đã deploy (DV-21)
 
-(điền sau khi deploy + verify)
+<!-- contracts:start -->
+(chưa deploy; `scripts/sepolia.sh` điền bảng này sau khi deploy + verify)
+<!-- contracts:end -->
