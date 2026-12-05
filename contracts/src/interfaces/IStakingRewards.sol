@@ -30,14 +30,18 @@ interface IStakingRewards {
     function rewardToken() external view returns (address);
 
     /// @notice Stake LP (approve first).
+    /// @param amount Amount of LP to stake; must be > 0.
     function stake(uint256 amount) external;
     /// @notice Withdraw staked LP.
+    /// @param amount Amount of LP to withdraw; must be > 0 and <= the caller's stake.
     function withdraw(uint256 amount) external;
     /// @notice Claim pending reward.
     function getReward() external;
     /// @notice Withdraw everything and claim.
     function exit() external;
     /// @notice Pending reward of an account.
+    /// @param account Staker address.
+    /// @return Reward token amount claimable by `account` right now.
     function earned(address account) external view returns (uint256);
     /// @notice Reward per second.
     function rewardRate() external view returns (uint256);
@@ -46,7 +50,11 @@ interface IStakingRewards {
     /// @notice Total LP staked.
     function totalSupply() external view returns (uint256);
     /// @notice LP staked by an account.
+    /// @param account Staker address.
+    /// @return Amount of LP staked by `account`.
     function balanceOf(address account) external view returns (uint256);
     /// @notice Start a reward period; REWARD_DISTRIBUTOR_ROLE only.
+    /// @param reward Reward token amount to distribute; must already be held by the contract.
+    /// @param duration Length of the period in seconds.
     function notifyRewardAmount(uint256 reward, uint256 duration) external;
 }

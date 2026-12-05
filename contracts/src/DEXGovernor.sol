@@ -11,6 +11,7 @@ import {
 } from "@openzeppelin/contracts/governance/extensions/GovernorVotesQuorumFraction.sol";
 import {TimelockController} from "@openzeppelin/contracts/governance/TimelockController.sol";
 import {IVotes} from "@openzeppelin/contracts/governance/utils/IVotes.sol";
+import {IGovernor} from "@openzeppelin/contracts/governance/IGovernor.sol";
 
 /// @notice On-chain governance for the DEX (fee changes), ARCHITECTURE 4.6.
 /// @dev Generated with OpenZeppelin Wizard (Settings, CountingSimple, Votes, QuorumFraction 4%,
@@ -46,10 +47,12 @@ contract DEXGovernor is
 
     // The following functions are overrides required by Solidity.
 
+    /// @inheritdoc IGovernor
     function state(uint256 proposalId) public view override(Governor, GovernorTimelockControl) returns (ProposalState) {
         return super.state(proposalId);
     }
 
+    /// @inheritdoc IGovernor
     function proposalNeedsQueuing(uint256 proposalId)
         public
         view
@@ -59,6 +62,7 @@ contract DEXGovernor is
         return super.proposalNeedsQueuing(proposalId);
     }
 
+    /// @inheritdoc IGovernor
     function proposalThreshold() public view override(Governor, GovernorSettings) returns (uint256) {
         return super.proposalThreshold();
     }

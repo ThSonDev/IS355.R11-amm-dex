@@ -56,13 +56,24 @@ interface IAMMPair {
     function feeAccrued1() external view returns (uint256);
 
     /// @notice Current reserves.
+    /// @return r0 Reserve of token0 recorded at the last mint, burn or swap.
+    /// @return r1 Reserve of token1 recorded at the last mint, burn or swap.
     function getReserves() external view returns (uint256 r0, uint256 r1);
     /// @notice Mint LP for tokens already sent to the pair.
+    /// @param to Receiver of the new LP tokens.
+    /// @return liquidity Amount of LP minted to `to`.
     function mint(address to) external returns (uint256 liquidity);
     /// @notice Burn LP held by the pair and send the tokens to `to`.
+    /// @param to Receiver of token0 and token1.
+    /// @return amount0 Amount of token0 sent to `to`.
+    /// @return amount1 Amount of token1 sent to `to`.
     function burn(address to) external returns (uint256 amount0, uint256 amount1);
     /// @notice Swap tokens already sent to the pair.
+    /// @param amount0Out Amount of token0 to send out (0 when buying token1).
+    /// @param amount1Out Amount of token1 to send out (0 when buying token0).
+    /// @param to Receiver of the output token; must not be token0 or token1.
     function swap(uint256 amount0Out, uint256 amount1Out, address to) external;
     /// @notice Change the fee; FEE_SETTER_ROLE only.
+    /// @param newFeeBps New swap fee in basis points, at most MAX_FEE_BPS.
     function setFee(uint16 newFeeBps) external;
 }

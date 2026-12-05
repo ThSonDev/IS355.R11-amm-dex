@@ -32,12 +32,20 @@ interface IDEXRegistry {
     /// @notice Current token list version.
     function tokenListVersion() external view returns (uint256);
     /// @notice Set the token list CID; TOKEN_LIST_MANAGER_ROLE only.
+    /// @param cid IPFS CID of the new token list JSON; must not be empty.
     function setTokenList(string calldata cid) external;
 
     /// @notice Attach a receipt CID to a transaction; RECEIPT_ISSUER_ROLE only.
+    /// @param txHash Hash of the swap transaction.
+    /// @param trader Trader of that swap (allowed to read the receipt).
+    /// @param cid IPFS CID of the encrypted receipt envelope; must not be empty.
     function attachReceipt(bytes32 txHash, address trader, string calldata cid) external;
     /// @notice Receipt of a transaction; an unknown txHash returns an empty struct (cid == ""), not a revert.
+    /// @param txHash Hash of the swap transaction.
+    /// @return Receipt with cid, trader and timestamp.
     function getReceipt(bytes32 txHash) external view returns (Receipt memory);
     /// @notice Transaction hashes of a trader's receipts.
+    /// @param trader Trader address.
+    /// @return Transaction hashes in the order the receipts were attached.
     function receiptsOf(address trader) external view returns (bytes32[] memory);
 }
