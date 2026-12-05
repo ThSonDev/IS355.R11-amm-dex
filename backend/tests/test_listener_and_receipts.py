@@ -248,6 +248,8 @@ async def test_listener_end_to_end_500_vs_50_idempotent_and_sequential_queue(tmp
         assert dec_trader == dec_auditor
         assert dec_trader["memo"] == "Doi soat lo hang A"
         assert dec_trader["amountIn"] == str(500 * 10**18)
+        assert memos.get_memo(tx_large_1) is None  # deleted once the receipt exists
+        assert "Doi soat" not in (tmp_path / "memos.json").read_text(encoding="utf-8")
 
         listener_restarted = SwapEventListener(
             w3=fake_w3,
@@ -265,5 +267,42 @@ async def test_listener_end_to_end_500_vs_50_idempotent_and_sequential_queue(tmp
         await listener_restarted.poll_once()
         await asyncio.wait_for(tx_q._queue.join(), timeout=2.0)
         assert len(call_log) == 2
+    finally:
+        await tx_q.stop()
+
+
+@pytest.mark.asyncio
+async def test_cursor_and_memo_kept_when_attach_receipt_fails(tmp_path):
+    trader = Account.create().address
+    _, pub_pem = _gen_auditor_rsa_pair()
+    tx_large = "0x" + "02" * 32
+    events_by_block = {3: [_make_swap_event(tx_large, block_number=3, trader=trader, amount_in_tokens=500)]}
+    memos = MemoStore(tmp_path / "memos.json")
+    memos.set_memo(tx_large, "keep me")
+
+    def always_fails(tx_h: str, trd: str, cid: str) -> str:
+        raise RuntimeError("RPC down")
+
+    tx_q = SequentialTxQueue(send_fn=always_fails, max_retries=1, retry_delay=0.01)
+    tx_q.start()
+    listener = SwapEventListener(
+        w3=FakeWeb3(FakeEth(chain_id=31337, block_number=4)),
+        router_contract=FakeRouter(events_by_block),
+        registry_contract=FakeRegistry(),
+        deploy_block=1,
+        cursor_store=BlockCursorStore(tmp_path / "cursor.json"),
+        memos=memos,
+        ipfs=FakeIPFS(),
+        tx_queue=tx_q,
+        master_key="0x" + "99" * 32,
+        auditor_public_key=pub_pem,
+        memo_wait_seconds=0.05,
+    )
+    try:
+        with pytest.raises(RuntimeError):
+            await listener.poll_once()
+        assert listener.last_processed_block == 2  # block 3 not marked done
+        assert json.loads((tmp_path / "cursor.json").read_text(encoding="utf-8"))["lastProcessedBlock"] == 2
+        assert memos.get_memo(tx_large) == "keep me"
     finally:
         await tx_q.stop()

@@ -235,7 +235,10 @@ class SwapEventListener:
         cid = await self.ipfs.add_bytes(envelope_bytes, filename=f"receipt-{tx_hash[:10]}.json")
         logger.info("Đã upload biên lai mã hóa lên Kubo: tx=%s cid=%s", tx_hash, cid)
 
-        await self.tx_queue.enqueue(tx_hash=tx_hash, trader=args["trader"], cid=cid)
+        # Wait for the attachReceipt result: poll_once moves the cursor only after this, and a failure here
+        # leaves it behind so the next poll retries (the Registry check above makes the retry idempotent).
+        await (await self.tx_queue.enqueue(tx_hash=tx_hash, trader=args["trader"], cid=cid))
+        self.memos.delete_memo(tx_hash)
         await self.ipfs.pin_to_pinata(cid, name=f"receipt-{tx_hash[:10]}")
         return cid
 

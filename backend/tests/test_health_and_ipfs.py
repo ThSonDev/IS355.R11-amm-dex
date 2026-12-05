@@ -1,7 +1,19 @@
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 from backend.app.main import app
+from backend.app.config import settings
 from backend.app.ipfs.client import ipfs_client
+
+
+def _kubo_up() -> bool:
+    try:
+        return httpx.post(f"{settings.ipfs_api}/api/v0/version", timeout=2.0).is_success
+    except httpx.HTTPError:
+        return False
+
+
+pytestmark = pytest.mark.skipif(not _kubo_up(), reason="Kubo is not reachable (start it, see scripts/dev.sh)")
 
 client = TestClient(app)
 
