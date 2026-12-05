@@ -1,0 +1,62 @@
+import { ConnectButton } from '@rainbow-me/rainbowkit'
+import { useAccount } from 'wagmi'
+import { walletConfig } from './wallet.ts'
+import './App.css'
+
+const pages = [
+  { path: '/swap', title: 'Swap', description: 'Exchange Token A and Token B.' },
+  { path: '/pool', title: 'Pool', description: 'Manage liquidity and view pool activity.' },
+  { path: '/governance', title: 'Governance', description: 'View and vote on fee proposals.' },
+  { path: '/history', title: 'History', description: 'View your swaps and trade receipts.' },
+]
+
+function App() {
+  const { chainId, isConnected } = useAccount()
+  const wrongNetwork = isConnected && !walletConfig.chains.some((chain) => chain.id === chainId)
+  const path = window.location.pathname.replace(/\/+$/, '') || '/swap'
+  const page = pages.find((entry) => entry.path === path)
+
+  return (
+    <>
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <header className="site-header">
+        <div className="header-inner">
+          <a className="brand" href="/" aria-label="AMM DEX home">
+            <img src="/favicon.svg" width="32" height="32" alt="" />
+            AMM DEX
+          </a>
+          <nav className="site-nav" aria-label="Main navigation">
+            {pages.map((entry) => (
+              <a
+                key={entry.path}
+                href={entry.path}
+                aria-current={entry.path === page?.path ? 'page' : undefined}
+              >
+                {entry.title}
+              </a>
+            ))}
+          </nav>
+          <div className="wallet-controls">
+            <ConnectButton accountStatus="address" chainStatus="name" showBalance={false} />
+          </div>
+        </div>
+        <div role="status">
+          {wrongNetwork && (
+            <p className="network-warning">
+              Unsupported network. Switch to Anvil or Sepolia to use the DEX.
+            </p>
+          )}
+        </div>
+      </header>
+
+      <main className="main-content" id="main-content" tabIndex={-1}>
+        <section className="page-panel" aria-labelledby="page-title">
+          <h1 id="page-title">{page?.title ?? 'Page not found'}</h1>
+          {page ? <p>{page.description}</p> : <p><a href="/swap">Go to Swap</a></p>}
+        </section>
+      </main>
+    </>
+  )
+}
+
+export default App
