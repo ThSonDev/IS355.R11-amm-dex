@@ -185,6 +185,32 @@
 }
 
 .swap-review,
+.swap-memo {
+  display: grid;
+  gap: 0.5rem;
+  margin-block-start: 1rem;
+}
+
+.swap-memo textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.6rem;
+  resize: vertical;
+  border: 1px solid #dce4ee;
+  border-radius: 0.55rem;
+  background: #f8fafc;
+  color: inherit;
+  font: inherit;
+}
+
+.swap-memo > p:not(.swap-notice) {
+  margin: 0;
+  color: #47566a;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
 .swap-notice {
   margin: 0.75rem 0 0;
   padding: 0.7rem;

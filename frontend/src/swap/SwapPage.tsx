@@ -9,6 +9,8 @@ import { useContractTransaction } from '../lib/useContractTransaction.ts'
 import { useTokenAllowance, useTokenBalance } from '../lib/useToken.ts'
 import { displaySwapAmount, minimumReceived, parseSlippage, prepareSwap, readSwapQuote } from './swapQuote.ts'
 import type { SwapQuote } from './swapQuote.ts'
+import { isLargeSwap, MEMO_LENGTH } from './receiptMemo.ts'
+import { useReceiptMemo } from './useReceiptMemo.ts'
 import './SwapPage.css'
 
 const slippagePresets = ['0.1', '0.5', '1']
@@ -37,6 +39,9 @@ export function SwapPage() {
   const [review, setReview] = useState<{ previous: SwapQuote; fresh: SwapQuote }>()
   const [submission, setSubmission] = useState<{ quote: SwapQuote; minimum: bigint }>()
   const [notice, setNotice] = useState('')
+  const [memo, setMemo] = useState('')
+  const receiptMemo = useReceiptMemo()
+  const memoBusy = receiptMemo.status?.phase === 'signing' || receiptMemo.status?.phase === 'sending'
 
   const config = useConfig()
   const transaction = useContractTransaction()
@@ -79,6 +84,7 @@ export function SwapPage() {
 
   const quote = request && !quoteQuery.isError ? quoteQuery.data : undefined
   const shownQuote = submission?.quote ?? review?.fresh ?? quote
+  const qualifiesForReceipt = Boolean(request && shownQuote && isLargeSwap(request.amountIn, shownQuote.reserveIn))
   const invalidAmount = input.trim() !== '' && amount === undefined
   const hasPool = Boolean(token && toToken && router && pair)
 
@@ -97,7 +103,7 @@ export function SwapPage() {
 
   async function runAction(action: 'approve' | 'swap') {
     if (
-      activeAction || !account.address || !request || !shownQuote || slippageBps === undefined
+      activeAction || memoBusy || !account.address || !request || !shownQuote || slippageBps === undefined
       || fromBalance.data === undefined || fromBalance.data < request.amountIn || allowance.data === undefined
     ) return
 
@@ -137,13 +143,17 @@ export function SwapPage() {
 
         setReview(undefined)
         setSubmission({ quote: fresh, minimum: terms.amountOutMin })
+        receiptMemo.clearStatus()
+        const sendMemo = memo.trim() !== '' && isLargeSwap(request.amountIn, fresh.reserveIn)
         await transaction.mutateAsync({
           ...identity,
           label: `Swap ${from.symbol} for ${to.symbol}`,
           contract: 'AMMRouter',
           functionName: 'swapTokens',
           args: [request.tokenIn, request.amountIn, terms.amountOutMin, wallet, terms.deadline],
+          onBroadcast: sendMemo ? ({ hash, chainId }) => receiptMemo.begin(hash, memo, wallet, chainId) : undefined,
         })
+        setMemo('')
         changeInput('')
       }
     } catch {
@@ -157,6 +167,8 @@ export function SwapPage() {
   let action: { label: string; onClick?: () => void }
   if (activeAction) {
     action = { label: activeAction === 'approve' ? 'Approving…' : 'Swapping…' }
+  } else if (memoBusy) {
+    action = { label: 'Finishing receipt memo…' }
   } else if (account.isConnecting || account.isReconnecting) {
     action = { label: 'Connecting…' }
   } else if (!account.isConnected) {
@@ -260,6 +272,33 @@ export function SwapPage() {
               {shownQuote ? displaySwapAmount(shownQuote.amountOut) : '—'}
             </output>
             <strong>{to.symbol}</strong>
+          </div>
+        </div>
+        <div className="swap-memo">
+          <div className="swap-token-meta">
+            <label htmlFor="swap-memo">Receipt memo (optional)</label>
+            <span aria-hidden="true">{memo.length}/{MEMO_LENGTH}</span>
+          </div>
+          <textarea
+            id="swap-memo"
+            value={memo}
+            onChange={(event) => setMemo(event.currentTarget.value)}
+            maxLength={MEMO_LENGTH}
+            rows={2}
+            disabled={Boolean(activeAction) || memoBusy}
+            aria-describedby="swap-memo-help"
+          />
+          <p id="swap-memo-help">
+            For qualifying swaps. You and authorized auditors can read the encrypted receipt.
+            Sign promptly. The receipt service typically waits 10 seconds for the memo.
+          </p>
+          {qualifiesForReceipt && <p className="swap-notice" data-tone="warning">Large swap · receipt expected</p>}
+          <div role="status">
+            {receiptMemo.status && (
+              <p className="swap-notice" data-tone={receiptMemo.status.phase === 'failed' ? 'warning' : undefined}>
+                {receiptMemo.status.message}
+              </p>
+            )}
           </div>
         </div>
         <div role="status">
