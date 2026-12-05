@@ -1,0 +1,245 @@
+.main-content.swap-main {
+  max-width: 68rem;
+}
+
+.swap-heading {
+  margin: 0 0 1.25rem;
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  line-height: 1.1;
+}
+
+.swap-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.swap-card {
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid #dce4ee;
+  border-radius: 1rem;
+  background: white;
+}
+
+.swap-token {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.85rem;
+  background: #f8fafc;
+  border: 1px solid #dce4ee;
+  border-radius: 0.65rem;
+}
+
+.swap-token-meta,
+.swap-token-value {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.swap-token-meta {
+  flex-wrap: wrap;
+  color: #47566a;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.swap-token-value output,
+.swap-token-value input {
+  flex: 1;
+  min-width: 0;
+  font-size: clamp(1.25rem, 4vw, 2rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.swap-token-value input {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.swap-small,
+.swap-action {
+  border: 1px solid #dce4ee;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+}
+
+.swap-small {
+  padding: 0.45rem 0.65rem;
+  color: #154889;
+  background: #fff;
+}
+
+.swap-small:hover:not(:disabled),
+.swap-small[aria-pressed='true'] {
+  border-color: #a2bde1;
+  background: #e5efff;
+}
+
+.swap-reverse {
+  display: block;
+  margin: 0.55rem auto;
+  padding: 0.45rem 0.85rem;
+  font-size: 1.1rem;
+}
+
+.swap-action {
+  width: 100%;
+  min-height: 3rem;
+  margin-block-start: 1rem;
+  padding: 0.65rem;
+  color: white;
+  background: #174e92;
+  border-color: #174e92;
+}
+
+.swap-action:hover:not(:disabled) {
+  background: #123f78;
+}
+
+.swap-card button:disabled {
+  background: #f1f5f9;
+  border-color: #dce4ee;
+  color: #47566a;
+  cursor: default;
+}
+
+.swap-details h2 {
+  margin: 0 0 1.15rem;
+  font-size: 1.2rem;
+}
+
+.swap-details dl {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+}
+
+.swap-details dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.35rem 0.6rem;
+}
+
+.swap-details dt {
+  color: #47566a;
+}
+
+.swap-details dd {
+  margin: 0;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.swap-details fieldset {
+  min-width: 0;
+  margin: 1.15rem 0;
+  padding: 0;
+  border: 0;
+}
+
+.swap-details legend {
+  margin: 0 0 0.45rem;
+  padding: 0;
+  color: #47566a;
+}
+
+.swap-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.swap-custom {
+  display: grid;
+  gap: 0.35rem;
+  margin-block-start: 0.75rem;
+  color: #47566a;
+  font-size: 0.875rem;
+}
+
+.swap-custom input {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #a3b2c4;
+  border-radius: 0.5rem;
+  font: inherit;
+}
+
+.swap-details .swap-minimum {
+  padding-block-start: 1rem;
+  border-block-start: 1px solid #dce4ee;
+}
+
+.swap-review,
+.swap-memo {
+  display: grid;
+  gap: 0.5rem;
+  margin-block-start: 1rem;
+}
+
+.swap-memo textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.6rem;
+  resize: vertical;
+  border: 1px solid #dce4ee;
+  border-radius: 0.55rem;
+  background: #f8fafc;
+  color: inherit;
+  font: inherit;
+}
+
+.swap-memo > p:not(.swap-notice) {
+  margin: 0;
+  color: #47566a;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.swap-notice {
+  margin: 0.75rem 0 0;
+  padding: 0.7rem;
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.swap-review p {
+  margin: 0.35rem 0;
+}
+
+.swap-review,
+.swap-card [data-tone='warning'] {
+  color: #693a0c;
+  background: #fff4de;
+}
+
+.swap-card [data-tone='danger'] {
+  color: #8b2531;
+  background: #fdedf0;
+}
+
+.swap-details dd[data-tone] {
+  padding: 0.15rem 0.35rem;
+  border-radius: 0.35rem;
+}
+
+@media (max-width: 46rem) {
+  .swap-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

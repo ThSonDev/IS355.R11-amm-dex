@@ -1,19 +1,20 @@
 import { ConnectButton } from '@rainbow-me/rainbowkit'
 import { useAccount } from 'wagmi'
-import { TokenBalanceDemo } from './TokenBalanceDemo.tsx'
+import { SwapPage } from './swap/SwapPage.tsx'
 import { walletConfig } from './wallet.ts'
+import { FaucetMenu } from './faucet/FaucetMenu.tsx'
 import { PoolPage } from './pool/PoolPage.tsx'
 import './App.css'
 
 const pages = [
-  { path: '/swap', title: 'Swap', description: 'Exchange Token A and Token B.' },
+  { path: '/swap', title: 'Swap' },
   { path: '/pool', title: 'Pool', description: 'Manage liquidity and view pool activity.' },
   { path: '/governance', title: 'Governance', description: 'View and vote on fee proposals.' },
   { path: '/history', title: 'History', description: 'View your swaps and trade receipts.' },
 ]
 
 function App() {
-  const { chainId, isConnected } = useAccount()
+  const { address, chainId, isConnected } = useAccount()
   const wrongNetwork = isConnected && !walletConfig.chains.some((chain) => chain.id === chainId)
   const path = window.location.pathname.replace(/\/+$/, '') || '/swap'
   const page = pages.find((entry) => entry.path === path)
@@ -39,25 +40,38 @@ function App() {
             ))}
           </nav>
           <div className="wallet-controls">
+            <FaucetMenu />
             <ConnectButton accountStatus="address" chainStatus="name" showBalance={false} />
           </div>
         </div>
         <div role="status">
           {wrongNetwork && (
             <p className="network-warning">
-              Unsupported network. Switch to Anvil or Sepolia to use the DEX.
+              Unsupported network{chainId === undefined ? '' : ` (chain ID ${chainId})`}. Switch to Anvil or Sepolia to use the DEX.
             </p>
           )}
         </div>
       </header>
 
-      <main className="main-content" id="main-content" tabIndex={-1}>
-        <section className="page-panel" aria-labelledby="page-title">
-          <h1 id="page-title">{page?.title ?? 'Page not found'}</h1>
-          {page ? page.path !== '/pool' && <p>{page.description}</p> : <p><a href="/swap">Go to Swap</a></p>}
-          {page?.path === '/swap' && <TokenBalanceDemo />}
-        </section>
-        {page?.path === '/pool' && <div className="pool-page"><PoolPage /></div>}
+      <main className={page?.path === '/swap' ? 'main-content swap-main' : 'main-content'} id="main-content" tabIndex={-1}>
+        {page?.path === '/swap' ? (
+          <>
+            <h1 className="swap-heading">Swap</h1>
+            <SwapPage key={`${chainId ?? ''}:${address ?? ''}`} />
+          </>
+        ) : page?.path === '/pool' ? (
+          <>
+            <section className="page-panel" aria-labelledby="page-title">
+              <h1 id="page-title">{page.title}</h1>
+            </section>
+            <div className="pool-page"><PoolPage /></div>
+          </>
+        ) : (
+          <section className="page-panel" aria-labelledby="page-title">
+            <h1 id="page-title">{page?.title ?? 'Page not found'}</h1>
+            {page ? <p>{page.description}</p> : <p><a href="/swap">Go to Swap</a></p>}
+          </section>
+        )}
       </main>
     </>
   )

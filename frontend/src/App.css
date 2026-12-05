@@ -63,6 +63,12 @@
 }
 
 .wallet-controls {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
   margin-inline-start: auto;
 }
 
@@ -83,7 +89,7 @@
   font-size: 0.9375rem;
 }
 
-.site-header [role='status'] {
+.site-header > [role='status'] {
   padding-inline: clamp(0.75rem, 4vw, 2rem);
 }
 
@@ -104,22 +110,6 @@
   margin: 0.75rem 0 0;
   color: #47566a;
   line-height: 1.55;
-}
-
-.token-demo {
-  margin-block-start: 1.5rem;
-  padding-block-start: 1rem;
-  border-block-start: 1px solid #dce4ee;
-}
-
-.token-demo h2 {
-  margin: 0;
-  font-size: 1rem;
-}
-
-.token-demo p {
-  margin-block-start: 0.35rem;
-  overflow-wrap: anywhere;
 }
 
 @media (max-width: 46rem) {
