@@ -609,6 +609,10 @@ ABI và địa chỉ được export sau mỗi lần deploy vào `deployments/<c
 
 Khi chạy `--fresh`, xóa state Anvil và nhắc reset tài khoản MetaMask ("Clear activity tab data").
 
+Chi tiết `dev.sh`: mỗi bước chờ bước trước sẵn sàng (RPC trả block, Kubo trả version, `/health` của backend, Vite trả trang). Kubo dùng `ipfs` nếu có (repo ở `.anvil/ipfs`, chế độ offline), không thì `docker run ipfs/kubo:v0.43.1`; đã có Kubo chạy ở `:5001` thì dùng lại. Token list chỉ publish khi `DEXRegistry.tokenListCID` còn rỗng. Backend dùng key tài khoản #5 của Anvil; khóa RSA Auditor và `keys/server_master_key` sinh một lần vào `keys/` (gitignore). `--fresh` xóa thêm `backend/data`. Ctrl+C dừng mọi tiến trình và container do script khởi động; log ở `.anvil/*.log`.
+
+`scripts/chain.sh mine <N>` mine N block (voting delay/period tính theo block); `scripts/chain.sh skip <giây>` tăng đồng hồ chain rồi mine 1 block (cho `minDelay` của Timelock).
+
 ## 11. Đối chiếu yêu cầu
 
 | Yêu cầu | Nguồn | Thành phần |
