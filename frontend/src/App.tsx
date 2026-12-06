@@ -4,6 +4,7 @@ import { SwapPage } from './swap/SwapPage.tsx'
 import { walletConfig } from './wallet.ts'
 import { FaucetMenu } from './faucet/FaucetMenu.tsx'
 import { PoolPage } from './pool/PoolPage.tsx'
+import { GovernancePage } from './governance/GovernancePage.tsx'
 import './App.css'
 
 const pages = [
@@ -65,6 +66,13 @@ function App() {
               <h1 id="page-title">{page.title}</h1>
             </section>
             <div className="pool-page"><PoolPage /></div>
+          </>
+        ) : page?.path === '/governance' ? (
+          <>
+            <section className="page-panel" aria-labelledby="page-title">
+              <h1 id="page-title">{page.title}</h1>
+            </section>
+            <div className="governance-page"><GovernancePage /></div>
           </>
         ) : (
           <section className="page-panel" aria-labelledby="page-title">
