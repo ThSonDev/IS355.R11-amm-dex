@@ -264,7 +264,7 @@ ERC20 + ERC20Permit + ERC20Votes. Override bắt buộc trong OZ v5: `_update(..
 | Timelock (kho bạc) | 30% | Không delegate nên không tham gia vote |
 | Ví LP, Trader, Community | 10% mỗi ví | Ba ví độc lập để demo vote có phe thuận và phe chống |
 
-Holder phải `delegate(self)` **trước khi** proposal được tạo thì mới có quyền vote. Seed delegate sẵn cho ví LP và Trader; ví Community delegate trực tiếp trong demo để minh họa bước này. Frontend có nút "Kích hoạt quyền biểu quyết".
+Holder phải `delegate(self)` **trước khi** proposal được tạo thì mới chắc chắn có quyền vote. (Chính xác hơn: phiếu được đọc tại block snapshot = block propose + `votingDelay`, nên token nhận và delegate tới hết block snapshot vẫn được tính; sau snapshot thì không. Xem `test/Security.t.sol` và `docs/security-checklist.md`.) Seed delegate sẵn cho ví LP và Trader; ví Community delegate trực tiếp trong demo để minh họa bước này. Frontend có nút "Kích hoạt quyền biểu quyết".
 
 ### 4.5 `StakingRewards` (Yield Farming)
 
@@ -696,6 +696,11 @@ Chi tiết `dev.sh`: mỗi bước chờ bước trước sẵn sàng (RPC trả
 - [ ] Xin Sepolia ETH cho ví deployer và ví backend.
 
 ## 15. Lịch sử thay đổi
+
+**SC-22 (2026-12-01)**, rà bảo mật:
+
+- Kết quả rà từng contract theo mục 8 ở [`security-checklist.md`](security-checklist.md); thêm `test/Security.t.sol` (reentrancy, inflation attack, snapshot phiếu bầu).
+- 4.4: nói rõ phiếu được đọc tại block snapshot (propose + `votingDelay`), không phải tại block propose.
 
 **SC-02 (2026-11-26)**, kiểm chứng OZ v5.7 cho Governor và DEXToken:
 

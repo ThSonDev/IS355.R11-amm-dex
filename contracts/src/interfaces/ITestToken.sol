@@ -10,6 +10,8 @@ interface ITestToken {
     error FaucetCooldown(uint256 availableAt);
 
     /// @notice Mint tokens; owner only, used at seed time before ownership is renounced.
+    /// @param to Receiver of the new tokens.
+    /// @param amount Amount to mint.
     function mint(address to, uint256 amount) external;
 
     /// @notice Claim 1000 tokens, once per address per 24h.

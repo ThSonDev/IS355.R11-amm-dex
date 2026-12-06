@@ -90,11 +90,13 @@ contract StakingRewards is IStakingRewards, AccessControl, ReentrancyGuard {
     }
 
     /// @notice Rewards are only accrued up to the end of the current period.
+    /// @return min(block.timestamp, periodFinish).
     function lastTimeRewardApplicable() public view returns (uint256) {
         return Math.min(block.timestamp, periodFinish);
     }
 
     /// @notice Accumulated DEX per staked LP right now, scaled by 1e18.
+    /// @return Current reward per token, including time since the last update.
     function rewardPerToken() public view returns (uint256) {
         // Nobody staked: nothing is distributed, and avoid dividing by zero.
         if (_totalSupply == 0) return rewardPerTokenStored;
