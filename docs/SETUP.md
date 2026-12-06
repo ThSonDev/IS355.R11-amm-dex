@@ -95,6 +95,7 @@ pip install -r requirements.txt      # có từ BE-01
 | `AUDITOR_PUBLIC_KEY_PATH` | Đường dẫn khóa công khai RSA của Auditor |
 | `PINATA_JWT` | Tùy chọn, ghim bản sao dự phòng lên Pinata |
 | `SEPOLIA_RPC_URL`, `DEPLOYER_PRIVATE_KEY`, `ETHERSCAN_API_KEY` | Chỉ Lead, dùng khi deploy Sepolia (mục 8) |
+| `BACKEND_ADDRESS` | Địa chỉ công khai của ví Backend; seed Sepolia cấp `RECEIPT_ISSUER` cho địa chỉ này (không điền key) |
 
 *(chờ BE-01)* Cách sinh khóa RSA cho Auditor.
 
@@ -157,7 +158,7 @@ Nguồn duy nhất của địa chỉ và ABI; frontend và backend chỉ đọc
 
 ## 8. Sepolia (chỉ Lead)
 
-*(chờ DV-21)* Deploy, verify, ghi `deployments/sepolia.json`. Địa chỉ ví và faucet: `docs/report-assets/sepolia-links.md`.
+Nạp 4 biến Sepolia vào shell (`set -a; . ./.env; set +a`), thử `scripts/sepolia.sh --dry-run` (chỉ mô phỏng Deploy, không gửi giao dịch), rồi `scripts/sepolia.sh`: deploy, verify, seed, ghi `deployments/sepolia.json` và bảng contract. Địa chỉ ví và faucet: `docs/report-assets/sepolia-links.md`.
 
 ## 9. Lỗi hay gặp
 

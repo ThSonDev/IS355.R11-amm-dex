@@ -37,13 +37,16 @@ contract TestDeploy is Deploy {
 
 contract TestSeed is Seed {
     string private file;
+    string private privateKey;
+    string private backend;
 
-    constructor(string memory file_) {
-        file = file_;
+    constructor(string memory file_, string memory privateKey_, string memory backend_) {
+        (file, privateKey, backend) = (file_, privateKey_, backend_);
     }
 
-    function _env(string memory) internal pure override returns (string memory) {
-        return "";
+    function _env(string memory name) internal view override returns (string memory) {
+        if (keccak256(bytes(name)) == keccak256("DEPLOYER_PRIVATE_KEY")) return privateKey;
+        return keccak256(bytes(name)) == keccak256("BACKEND_ADDRESS") ? backend : "";
     }
 
     function _addressesPath() internal view override returns (string memory) {
@@ -103,7 +106,7 @@ contract DeployTest is Test {
         vm.chainId(31337);
         vm.recordLogs();
         new TestDeploy(FILE, "", "").run();
-        new TestSeed(FILE).run();
+        new TestSeed(FILE, "", "").run();
         Vm.Log[] memory recorded = vm.getRecordedLogs();
         for (uint256 i = 0; i < recorded.length; i++) {
             recordedLogs.push(recorded[i]);
@@ -272,5 +275,83 @@ contract DeployConfigTest is Test {
         TestDeploy script = new TestDeploy("unused", TEST_MNEMONIC, "");
         vm.expectRevert(bytes("unsupported chain"));
         script.run();
+    }
+
+    /// @dev Sepolia seed (ARCHITECTURE 4.8): deployer and Backend only, same role set as Anvil.
+    function test_Sepolia_Seed_DeployerOnly() public {
+        string memory file = "../deployments/test-sepolia-seed.addresses.json";
+        uint256 pk = 0xa11ce;
+        address deployer = vm.addr(pk);
+        address backend = address(0xBACE);
+        vm.chainId(11155111);
+        vm.recordLogs();
+        new TestDeploy(file, "", "0xa11ce").run();
+        new TestSeed(file, "0xa11ce", vm.toString(backend)).run();
+        Vm.Log[] memory recorded = vm.getRecordedLogs();
+        string memory json = vm.readFile(file);
+        vm.removeFile(file);
+
+        _assertSepoliaBalances(json, deployer);
+
+        // Net grants over the whole run: exactly the 11 holders of the Anvil table, and each one holds.
+        uint256 net;
+        for (uint256 i = 0; i < recorded.length; i++) {
+            if (recorded[i].topics[0] == IAccessControl.RoleGranted.selector) net++;
+            else if (recorded[i].topics[0] == IAccessControl.RoleRevoked.selector) net--;
+        }
+        assertEq(net, 11);
+        _assertSepoliaRoles(json, deployer, backend);
+    }
+
+    function _assertSepoliaBalances(string memory json, address deployer) private view {
+        DEXToken dex = DEXToken(vm.parseJsonAddress(json, ".DEXToken"));
+        AMMPair pair = AMMPair(vm.parseJsonAddress(json, ".AMMPair"));
+        address staking = vm.parseJsonAddress(json, ".StakingRewards");
+        assertEq(dex.balanceOf(deployer), 300_000 ether);
+        assertEq(dex.delegates(deployer), deployer);
+        assertEq(dex.getVotes(deployer), 300_000 ether);
+        assertEq(dex.balanceOf(vm.parseJsonAddress(json, ".Timelock")), 300_000 ether);
+        assertEq(dex.balanceOf(staking), 400_000 ether);
+        assertEq(StakingRewards(staking).periodFinish(), block.timestamp + 30 days);
+        (uint256 r0, uint256 r1) = pair.getReserves();
+        assertEq(r0, 10_000 ether);
+        assertEq(r1, 10_000 ether);
+        assertGt(pair.balanceOf(deployer), 0);
+    }
+
+    function _assertSepoliaRoles(string memory json, address deployer, address backend) private view {
+        AMMPair pair = AMMPair(vm.parseJsonAddress(json, ".AMMPair"));
+        TimelockController timelock = TimelockController(payable(vm.parseJsonAddress(json, ".Timelock")));
+        DEXRegistry registry = DEXRegistry(vm.parseJsonAddress(json, ".DEXRegistry"));
+        StakingRewards staking = StakingRewards(vm.parseJsonAddress(json, ".StakingRewards"));
+        assertTrue(pair.hasRole(pair.DEFAULT_ADMIN_ROLE(), address(timelock)));
+        assertTrue(pair.hasRole(pair.FEE_SETTER_ROLE(), address(timelock)));
+        assertTrue(timelock.hasRole(timelock.PROPOSER_ROLE(), vm.parseJsonAddress(json, ".DEXGovernor")));
+        assertTrue(timelock.hasRole(timelock.CANCELLER_ROLE(), vm.parseJsonAddress(json, ".DEXGovernor")));
+        assertTrue(timelock.hasRole(timelock.EXECUTOR_ROLE(), address(0)));
+        assertTrue(timelock.hasRole(timelock.DEFAULT_ADMIN_ROLE(), address(timelock)));
+        assertTrue(registry.hasRole(registry.DEFAULT_ADMIN_ROLE(), deployer));
+        assertTrue(registry.hasRole(registry.TOKEN_LIST_MANAGER_ROLE(), deployer));
+        assertTrue(registry.hasRole(registry.RECEIPT_ISSUER_ROLE(), backend));
+        assertTrue(staking.hasRole(staking.DEFAULT_ADMIN_ROLE(), address(timelock)));
+        assertTrue(staking.hasRole(staking.REWARD_DISTRIBUTOR_ROLE(), address(timelock)));
+        assertFalse(staking.hasRole(staking.REWARD_DISTRIBUTOR_ROLE(), deployer));
+    }
+
+    function test_RevertWhen_SepoliaSeedWithoutBackendAddress() public {
+        string memory file = "../deployments/test-sepolia-nobackend.addresses.json";
+        vm.chainId(11155111);
+        new TestDeploy(file, "", "0xa11ce").run();
+        TestSeed seed = new TestSeed(file, "0xa11ce", "");
+        vm.expectRevert(bytes("set BACKEND_ADDRESS"));
+        seed.run();
+        vm.removeFile(file);
+    }
+
+    function test_RevertWhen_SeedOnUnsupportedChain() public {
+        vm.chainId(1);
+        TestSeed seed = new TestSeed("unused", "0xa11ce", vm.toString(address(0xBACE)));
+        vm.expectRevert(bytes("unsupported chain"));
+        seed.run();
     }
 }
