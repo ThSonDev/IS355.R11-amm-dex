@@ -306,3 +306,71 @@ async def test_cursor_and_memo_kept_when_attach_receipt_fails(tmp_path):
         assert memos.get_memo(tx_large) == "keep me"
     finally:
         await tx_q.stop()
+
+
+class ChunkLimitedRouter(FakeRouter):
+    """Raises like a hosted RPC when a get_logs range is wider than the cap; records every range asked."""
+
+    def __init__(self, events_by_block, cap: int, fail_from: int | None = None):
+        super().__init__(events_by_block)
+        self.cap, self.fail_from, self.ranges = cap, fail_from, []
+        outer = self
+        inner = super().events
+
+        class _Events:
+            def SwapExecuted(self):
+                real = inner.SwapExecuted()
+
+                class _F:
+                    def get_logs(self, from_block, to_block):
+                        if to_block - from_block + 1 > outer.cap:
+                            raise ValueError("block range too large")
+                        if outer.fail_from is not None and from_block >= outer.fail_from:
+                            raise ConnectionError("rpc down")
+                        outer.ranges.append((from_block, to_block))
+                        return real.get_logs(from_block, to_block)
+
+                return _F()
+
+        self._chunk_events = _Events()
+
+    @property
+    def events(self):
+        return self._chunk_events
+
+
+def _chunk_listener(tmp_path, router, head):
+    return SwapEventListener(
+        w3=FakeWeb3(FakeEth(chain_id=31337, block_number=head)),
+        router_contract=router,
+        registry_contract=FakeRegistry(),
+        deploy_block=1,
+        cursor_store=BlockCursorStore(tmp_path / "cursor.json"),
+        memos=MemoStore(tmp_path / "memos.json"),
+        ipfs=FakeIPFS(),
+        tx_queue=SequentialTxQueue(),
+        master_key="0x" + "99" * 32,
+        auditor_public_key=_gen_auditor_rsa_pair()[1],
+        log_chunk_blocks=10,
+    )
+
+
+@pytest.mark.asyncio
+async def test_poll_walks_a_long_gap_in_chunks(tmp_path):
+    router = ChunkLimitedRouter({}, cap=10)
+    listener = _chunk_listener(tmp_path, router, head=36)  # blocks 1..35 to scan
+    await listener.poll_once()
+    assert router.ranges == [(1, 10), (11, 20), (21, 30), (31, 35)]
+    assert listener.last_processed_block == 35
+    assert json.loads((tmp_path / "cursor.json").read_text(encoding="utf-8"))["lastProcessedBlock"] == 35
+
+
+@pytest.mark.asyncio
+async def test_cursor_stays_at_last_completed_chunk_when_a_chunk_fails(tmp_path):
+    router = ChunkLimitedRouter({}, cap=10, fail_from=21)
+    listener = _chunk_listener(tmp_path, router, head=36)
+    with pytest.raises(ConnectionError):
+        await listener.poll_once()
+    assert router.ranges == [(1, 10), (11, 20)]
+    assert listener.last_processed_block == 20
+    assert json.loads((tmp_path / "cursor.json").read_text(encoding="utf-8"))["lastProcessedBlock"] == 20

@@ -523,6 +523,23 @@ memo: <memo>
 
 Frontend gọi `signMessage({ message })` với đúng chuỗi này; backend khôi phục người ký bằng `encode_defunct(text=...)` rồi so với `from` của tx. Sửa chuỗi ở một phía mà không sửa phía kia thì mọi memo bị từ chối.
 
+**Xác thực cho `POST /receipts/key` và `POST /proposals/upload`** (hợp đồng API khóa ngày 07/12, EIP-191 `personal_sign`). Message đúng 7 dòng, ngăn bằng `\n`, không có `\n` cuối; backend tự dựng lại từ các trường của request (hàm `build_auth_message`), không đọc message do client gửi:
+
+```
+IS355 AMM DEX Authorization
+domain: <host của frontend, vd localhost:5173>
+purpose: <receipt-key | proposal-upload>
+chainId: <chainId của backend, thập phân>
+subject: <txHash thường (receipt-key) | sha256:<64 hex của file PDF> (proposal-upload)>
+nonce: <nonce từ GET /auth/nonce>
+expiresAt: <expiresAt từ GET /auth/nonce, chép nguyên văn>
+```
+
+- `GET /auth/nonce` trả `{nonce (32 hex), expiresAt (UTC, %Y-%m-%dT%H:%M:%SZ, +300 giây)}`. Nonce lưu trong bộ nhớ, mất khi khởi động lại (chấp nhận được cho demo trên laptop).
+- Hàm kiểm tra chung, theo thứ tự: `domain` nằm trong `AUTH_DOMAINS` (mặc định `localhost:5173,127.0.0.1:5173`) → nonce có tồn tại → chưa dùng → `expiresAt` khớp bản đã lưu và chưa qua → **đánh dấu nonce đã dùng** (trước mọi kiểm tra quyền, nên 403 vẫn đốt nonce) → khôi phục người ký. Lỗi: 401 `{"detail": "bad domain" | "unknown nonce" | "nonce used" | "nonce expired" | "bad signature"}`.
+- `POST /receipts/key`, body JSON `{txHash, nonce, expiresAt, domain, signature}`: 400 sai định dạng; 401 theo hàm chung; 404 `no receipt` nếu `Registry.getReceipt(txHash).cid` rỗng; 403 `not trader or auditor` nếu người ký không phải `receipt.trader` và `hasRole(AUDITOR_ROLE, người ký)` (đọc on-chain lúc gọi, nên cấp/thu hồi có hiệu lực ngay) là false; 200 `{key: "0x<64 hex>", cid, role: "trader" | "auditor"}` với `key = derive_receipt_key(SERVER_MASTER_KEY, txHash)`; vừa là trader vừa là auditor thì `role = "trader"`.
+- `POST /proposals/upload`, `multipart/form-data` gồm `file`, `nonce`, `expiresAt`, `domain`, `signature` (subject do backend tính từ byte nhận được): 413 nếu file > 5 MiB; 415 `pdf only` nếu byte đầu không phải `%PDF-` (không tin tên file hay content-type); 401 theo hàm chung; 403 `not enough votes` nếu `DEXToken.getVotes(người ký) < DEXGovernor.proposalThreshold()`; 200 `{cid}` sau khi upload lên Kubo (Pinata best-effort, không chặn). Backend đọc multipart bằng thư viện chuẩn (không thêm `python-multipart`).
+
 Memo lưu trong `memos.json` chỉ để chờ biên lai: listener **xóa memo** sau khi `attachReceipt` được xác nhận, và chỉ **ghi con trỏ block** sau lúc đó (lỗi gửi thì block đó được xử lý lại ở lượt poll sau; Registry chặn trùng).
 
 Bí mật trong `.env` (không commit): `RECEIPT_ISSUER_PRIVATE_KEY`, `SERVER_MASTER_KEY`, `PINATA_JWT`, `AUDITOR_PUBLIC_KEY_PATH`.
@@ -706,6 +723,8 @@ Chi tiết `dev.sh`: mỗi bước chờ bước trước sẵn sàng (RPC trả
 - [ ] Xin Sepolia ETH cho ví deployer và ví backend.
 
 ## 15. Lịch sử thay đổi
+
+**BE-21 (2026-12-07)**: thêm vào mục 6 hợp đồng xác thực chữ ký (`/auth/nonce`, `/receipts/key`, `/proposals/upload`) và biến `AUTH_DOMAINS`.
 
 **SC-22 (2026-12-01)**, rà bảo mật:
 

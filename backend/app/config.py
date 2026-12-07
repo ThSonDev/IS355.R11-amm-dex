@@ -16,9 +16,12 @@ class Settings(BaseSettings):
     auditor_public_key_path: str = str(ROOT_DIR / "keys" / "auditor_public.pem")
     pinata_jwt: str = ""
 
+    auth_domains: str = "localhost:5173,127.0.0.1:5173"
+
     large_trade_bps: int = 200
     memo_wait_seconds: float = 10.0
     poll_interval_seconds: float = 2.0
+    log_chunk_blocks: int = 10
     data_dir: str = str(ROOT_DIR / "backend" / "data")
     enable_listener: bool = True
 
