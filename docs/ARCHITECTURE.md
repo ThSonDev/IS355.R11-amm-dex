@@ -480,6 +480,7 @@ Token list: `logoURI = ipfs://<CID logo>`. Frontend đọc `Registry.tokenListCI
   5. `POST /receipts/key`: backend khôi phục địa chỉ, rồi đối chiếu `== Registry.getReceipt(txHash).trader` hoặc `Registry.hasRole(AUDITOR_ROLE, addr)`. Đánh dấu nonce đã dùng. Trả `K`.
   6. Frontend giải mã bằng Web Crypto (AES-GCM) và hiển thị phiếu dễ đọc.
 - **Auditor ngoại tuyến:** `python -m backend.audit_cli decrypt <CID> --key auditor.pem` mở `wrapAuditor` bằng RSA private key (PKCS#8), không cần backend đang chạy. Private key không bao giờ đưa vào trình duyệt.
+- **Báo cáo tổng hợp:** `python -m backend.audit_cli report --key auditor.pem [--from-block N] [--to-block M] [--out report.csv]` đọc mọi log `ReceiptAttached` của Registry (chia đoạn `LOG_CHUNK_BLOCKS` block mỗi lần `eth_getLogs`; mặc định từ `deployBlock` đến block mới nhất), giải mã từng biên lai như lệnh `decrypt` và ghi CSV (`block, txHash, trader`, các trường của biên lai kể cả `memo`, cột `error`). Biên lai không tải/giải mã được thành một dòng có `error`, không làm dừng báo cáo; dòng tóm tắt `N receipts, K failed` in ra stderr. Ô bắt đầu bằng `= + - @` được thêm dấu `'` phía trước để Excel không chạy thành công thức.
 
 **Demo RBAC trực tiếp:**
 
@@ -511,7 +512,7 @@ Chạy trên laptop, `localhost:8000`. Ví backend là tài khoản riêng (#5),
 | `GET /quote` (tùy chọn) | Báo giá bằng web3.py, dùng để đối chiếu với frontend (khớp chữ "Web3.py" ở README TC2) |
 | `GET /health` | Kiểm tra RPC, IPFS, số dư ví backend |
 | `scripts/publish_tokenlist.py` | Upload logo + Token List lên Kubo, gọi `Registry.setTokenList` bằng ví Admin |
-| `audit_cli.py` | Auditor giải mã biên lai bằng RSA private key |
+| `audit_cli.py` | Auditor giải mã biên lai bằng RSA private key (`decrypt`), xuất CSV mọi biên lai (`report`) |
 
 **Thông điệp ký cho `POST /receipts/memo`** (EIP-191 `personal_sign`; hàm `build_memo_sign_message`). Đúng ba dòng, ngăn bằng `\n`, không có `\n` cuối, `txHash` viết thường, `memo` giữ nguyên từng ký tự:
 
@@ -723,6 +724,8 @@ Chi tiết `dev.sh`: mỗi bước chờ bước trước sẵn sàng (RPC trả
 - [ ] Xin Sepolia ETH cho ví deployer và ví backend.
 
 ## 15. Lịch sử thay đổi
+
+**audit_cli report (2026-12-07)**: thêm lệnh `report` (mục 5.1 và 6), làm phần điểm cộng "file tổng hợp giao dịch lớn cho auditor" ở mục 12.
 
 **BE-21 (2026-12-07)**: thêm vào mục 6 hợp đồng xác thực chữ ký (`/auth/nonce`, `/receipts/key`, `/proposals/upload`) và biến `AUTH_DOMAINS`.
 
