@@ -3,7 +3,9 @@ import { useQuery } from '@tanstack/react-query'
 import { useCallback, useState } from 'react'
 import type { Address } from 'viem'
 import { useAccount, useConfig, useWatchBlockNumber } from 'wagmi'
+import { signMessage } from 'wagmi/actions'
 import { anvil } from 'wagmi/chains'
+import { ApiError, apiFetch, describeApiError, signAuth } from '../lib/auth.ts'
 import { describeContractError } from '../lib/contractErrors.ts'
 import type { ContractTransaction } from '../lib/contractTransaction.ts'
 import { getContract, getDeployment } from '../lib/deployments.ts'
@@ -116,7 +118,7 @@ function GovernanceBoard({ chainId, wallet, deployBlock, contracts }: {
       )}
       {notice && <p role="alert" className="pool-error">{notice}</p>}
       <VotingPower info={info} wallet={wallet} working={working} run={run} />
-      <ProposeForm info={info} pair={contracts.pair} working={working} run={run} />
+      <ProposeForm info={info} pair={contracts.pair} chainId={chainId} working={working} run={run} />
       {chainId === anvil.id && (
         <p className="pool-note governance-hint">
           Local chain: voting delay and period are counted in blocks and the Timelock delay in seconds.
@@ -185,15 +187,48 @@ function VotingPower({ info, wallet, working, run }: {
   )
 }
 
-function ProposeForm({ info, pair, working, run }: {
+const MAX_PDF_BYTES = 5 * 1024 * 1024
+const uploadErrors: Record<number, string> = {
+  403: 'Không đủ phiếu bầu (not enough votes): cần đạt ngưỡng đề xuất để tải PDF lên.',
+  413: 'File vượt quá 5 MiB.',
+  415: 'Chỉ nhận file PDF.',
+}
+
+function ProposeForm({ info, pair, chainId, working, run }: {
   info?: GovernanceSnapshot
   pair: Address
+  chainId: number
   working: boolean
   run: (action: Action) => Promise<boolean>
 }) {
   const [title, setTitle] = useState('')
   const [fee, setFee] = useState('')
   const [cid, setCid] = useState('')
+  const config = useConfig()
+  const [uploading, setUploading] = useState(false)
+  const [uploadError, setUploadError] = useState('')
+
+  /** Hash the PDF, have the wallet sign that hash, upload it, and put the returned CID in the field below. */
+  async function upload(file: File) {
+    setUploadError('')
+    if (file.size > MAX_PDF_BYTES) return setUploadError(uploadErrors[413])
+    setUploading(true)
+    try {
+      const bytes = await file.arrayBuffer()
+      const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
+      const subject = `sha256:${Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('')}`
+      const auth = await signAuth((message) => signMessage(config, { message }), 'proposal-upload', chainId, subject)
+      const form = new FormData()
+      form.append('file', file)
+      for (const [key, value] of Object.entries(auth)) form.append(key, value)
+      setCid((await apiFetch<{ cid: string }>('/proposals/upload', { method: 'POST', body: form })).cid)
+    } catch (e) {
+      setUploadError(e instanceof ApiError ? describeApiError(e, uploadErrors)
+        : describeContractError(e, 'Không thể tải PDF lên. Bạn vẫn có thể dán CID thủ công.'))
+    } finally {
+      setUploading(false)
+    }
+  }
 
   const feeNumber = /^\d+$/.test(fee.trim()) ? Number(fee.trim()) : undefined
   const feeInvalid = fee.trim() !== '' && (feeNumber === undefined || (info !== undefined && feeNumber > info.maxFeeBps))
@@ -250,11 +285,22 @@ function ProposeForm({ info, pair, working, run }: {
           </small>
         </label>
         <label className="pool-field governance-text">
+          <span>Proposal PDF</span>
+          <input type="file" accept="application/pdf,.pdf" disabled={working || uploading}
+            onChange={(event) => {
+              const file = event.currentTarget.files?.[0]
+              event.currentTarget.value = ''
+              if (file) void upload(file)
+            }} />
+          <small>{uploading ? 'Đang ký và tải lên IPFS…' : 'Chọn PDF (tối đa 5 MiB): ví ký mã băm, backend đưa lên IPFS và điền CID bên dưới.'}</small>
+          {uploadError && <small role="alert" className="pool-error">{uploadError}</small>}
+        </label>
+        <label className="pool-field governance-text">
           <span>Proposal PDF CID</span>
           <input autoComplete="off" spellCheck={false} placeholder="Qm… or bafy…" value={cid}
             disabled={working || !canPropose} aria-invalid={cidInvalid} onChange={(event) => setCid(event.currentTarget.value)} />
           <small>
-            Upload the PDF to IPFS first (<code>ipfs add proposal.pdf</code>) and paste its CID.
+            Or paste a CID manually (<code>ipfs add proposal.pdf</code>), e.g. when no backend is running.
             {looksLikeCid(cid) && <> <a href={gatewayUrl(cid.trim())} target="_blank" rel="noreferrer">Open PDF</a></>}
           </small>
         </label>

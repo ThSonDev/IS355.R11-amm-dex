@@ -3,6 +3,7 @@ import type { Address, Hash } from 'viem'
 import { getLogs } from 'viem/actions'
 import type { Config } from 'wagmi'
 import type { DeployedContract } from '../lib/deployments.ts'
+import { LOG_CHUNK_BLOCKS } from '../lib/logChunk.ts'
 import { readPoolAccounting } from './liquidity.ts'
 import type { Amounts, PoolAccounting, PoolSnapshot } from './liquidity.ts'
 import { metrics } from './poolMetrics.ts'
@@ -29,7 +30,7 @@ async function findLatest<Log extends { blockNumber: bigint | null; logIndex: nu
   from: bigint, to: bigint, read: (start: bigint, end: bigint) => Promise<Log[]>,
 ) {
   for (let end = to; end >= from;) {
-    const start = end - from < 2_047n ? from : end - 2_047n
+    const start = end - from < LOG_CHUNK_BLOCKS - 1n ? from : end - (LOG_CHUNK_BLOCKS - 1n)
     const logs = await read(start, end)
     if (logs.length) {
       return logs.reduce((latest, log) => {

@@ -5,6 +5,7 @@ import { walletConfig } from './wallet.ts'
 import { FaucetMenu } from './faucet/FaucetMenu.tsx'
 import { PoolPage } from './pool/PoolPage.tsx'
 import { GovernancePage } from './governance/GovernancePage.tsx'
+import { HistoryPage } from './history/HistoryPage.tsx'
 import './App.css'
 
 const pages = [
@@ -73,6 +74,13 @@ function App() {
               <h1 id="page-title">{page.title}</h1>
             </section>
             <div className="governance-page"><GovernancePage /></div>
+          </>
+        ) : page?.path === '/history' ? (
+          <>
+            <section className="page-panel" aria-labelledby="page-title">
+              <h1 id="page-title">{page.title}</h1>
+            </section>
+            <div className="pool-page"><HistoryPage /></div>
           </>
         ) : (
           <section className="page-panel" aria-labelledby="page-title">
