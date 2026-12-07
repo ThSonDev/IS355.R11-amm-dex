@@ -21,3 +21,4 @@ keys/
 
 # Backend runtime state
 backend/data/
+backend/data-sepolia/
