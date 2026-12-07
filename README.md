@@ -1,3 +1,5 @@
+[![CI](https://github.com/ThSonDev/IS355.R11-amm-dex/actions/workflows/ci.yml/badge.svg)](https://github.com/ThSonDev/IS355.R11-amm-dex/actions/workflows/ci.yml)
+
 # IS355.R11 - Công nghệ Blockchain
 
 * **Giảng viên hướng dẫn:** ThS. Hà Lê Hoài Trung
