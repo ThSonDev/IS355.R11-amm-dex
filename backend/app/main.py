@@ -7,7 +7,9 @@ from typing import Optional
 from fastapi import FastAPI
 from web3 import Web3
 
+from backend.app.api.auth import router as auth_router
 from backend.app.api.health import router as health_router
+from backend.app.api.proposals import router as proposals_router
 from backend.app.api.receipts import router as receipts_router
 from backend.app.chain.client import get_web3
 from backend.app.config import settings
@@ -82,4 +84,6 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="IS355 AMM DEX Backend", version="0.1.0", lifespan=lifespan)
 app.include_router(health_router)
+app.include_router(auth_router)
 app.include_router(receipts_router)
+app.include_router(proposals_router)

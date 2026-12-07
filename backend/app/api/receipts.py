@@ -9,8 +9,10 @@ from eth_account.messages import encode_defunct
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
+from backend.app.api import auth
 from backend.app.chain.client import get_web3
 from backend.app.config import settings
+from backend.app.crypto.receipt_crypto import derive_receipt_key
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/receipts", tags=["receipts"])
@@ -118,3 +120,36 @@ async def submit_receipt_memo(body: MemoRequest) -> dict:
     memo_store.set_memo(body.txHash, body.memo)
     logger.info("Đã lưu memo cho tx=%s từ ví %s", body.txHash, signer)
     return {"status": "ok", "txHash": body.txHash.lower(), "signer": signer}
+
+
+class KeyRequest(BaseModel):
+    txHash: str
+    nonce: str
+    expiresAt: str
+    domain: str
+    signature: str
+
+
+@router.post("/key")
+def get_receipt_key(body: KeyRequest) -> dict:
+    if not auth.TX_HASH_RE.match(body.txHash) or not auth.SIGNATURE_RE.match(body.signature):
+        raise HTTPException(status_code=400, detail="malformed txHash or signature")
+    tx_hash = body.txHash.lower()
+    signer = auth.verify_auth(body.domain, "receipt-key", tx_hash, body.nonce, body.expiresAt, body.signature)
+    try:
+        cid, trader = auth.receipt_lookup(tx_hash)
+        if not cid:
+            raise HTTPException(status_code=404, detail="no receipt")
+        if signer.lower() == trader.lower():
+            role = "trader"
+        elif auth.auditor_lookup(signer):
+            role = "auditor"
+        else:
+            raise HTTPException(status_code=403, detail="not trader or auditor")
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.warning("Registry read failed for %s: %s", tx_hash, exc)
+        raise HTTPException(status_code=502, detail="chain unavailable") from exc
+    key = derive_receipt_key(settings.server_master_key, tx_hash)
+    return {"key": "0x" + key.hex(), "cid": cid, "role": role}
