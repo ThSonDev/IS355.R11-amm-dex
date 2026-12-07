@@ -6,7 +6,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: start;
-  gap: 1.5rem;
+  gap: var(--sp-5);
 }
 
 .farm-metrics {
@@ -27,7 +27,7 @@
 
 .farm-note {
   margin: 0.75rem 0 0;
-  color: #47566a;
+  color: var(--ink-2);
   font-size: 0.875rem;
   line-height: 1.45;
 }

@@ -1,11 +1,11 @@
 .skip-link {
   position: absolute;
-  z-index: 1;
-  inset-block-start: 0.75rem;
-  inset-inline-start: 0.75rem;
-  padding: 0.65rem 0.9rem;
-  border-radius: 0.5rem;
-  background: white;
+  z-index: 20;
+  inset-block-start: var(--sp-3);
+  inset-inline-start: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-ctl);
+  background: var(--surface);
   translate: 0 -200%;
 }
 
@@ -13,26 +13,35 @@
   translate: 0;
 }
 
+/* --- header: navy, translucent over scrolling content --- */
 .site-header {
-  background: white;
-  border-bottom: 1px solid #dce4ee;
+  position: sticky;
+  z-index: 10;
+  inset-block-start: 0;
+  background: rgb(11 31 58 / 0.92);
+  backdrop-filter: blur(12px);
+  color: var(--on-navy);
+}
+
+.site-header :focus-visible {
+  outline-color: var(--on-navy);
 }
 
 .header-inner {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.75rem 1.5rem;
+  gap: var(--sp-3) var(--sp-5);
   max-width: 76rem;
   margin-inline: auto;
-  padding: 0.875rem clamp(0.75rem, 4vw, 2rem);
+  padding: var(--sp-3) clamp(0.75rem, 4vw, 2rem);
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.625rem;
-  font-weight: 750;
+  gap: var(--sp-3);
+  font-weight: var(--fw-bold);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -40,26 +49,27 @@
 .site-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
+  gap: var(--sp-1);
 }
 
 .site-nav a {
-  padding: 0.5rem 0.7rem;
-  border-radius: 0.5rem;
-  color: #47566a;
-  font-size: 0.875rem;
-  font-weight: 600;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-ctl);
+  color: var(--on-navy-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
   text-decoration: none;
+  transition: background-color 120ms, color 120ms;
 }
 
 .site-nav a:hover {
-  background: #f1f5f9;
-  color: #162436;
+  background: rgb(255 255 255 / 0.1);
+  color: var(--on-navy);
 }
 
 .site-nav a[aria-current='page'] {
-  background: #e5efff;
-  color: #154889;
+  background: rgb(255 255 255 / 0.16);
+  color: var(--on-navy);
 }
 
 .wallet-controls {
@@ -68,48 +78,159 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--sp-2);
   margin-inline-start: auto;
 }
 
-.main-content {
-  max-width: 48rem;
-  margin-inline: auto;
-  padding: clamp(1rem, 5vw, 3rem) clamp(0.75rem, 4vw, 2rem);
-}
-
 .network-warning {
-  max-width: 44rem;
-  margin: 0 auto 0.85rem;
-  padding: 0.85rem 1rem;
-  border: 1px solid #e9bd75;
-  border-radius: 0.65rem;
-  background: #fff4de;
-  color: #693a0c;
-  font-size: 0.9375rem;
+  max-width: 76rem;
+  margin: 0 auto var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-ctl);
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: var(--fs-sm);
 }
 
 .site-header > [role='status'] {
   padding-inline: clamp(0.75rem, 4vw, 2rem);
 }
 
-.page-panel {
-  padding: clamp(1.25rem, 5vw, 2.5rem);
-  border: 1px solid #dce4ee;
-  border-radius: 1rem;
-  background: white;
+/* --- page: title on one subtle navy-to-blue band, content overlaps its lower edge --- */
+.main-content {
+  position: relative;
+  z-index: 0;
+  max-width: 48rem;
+  margin-inline: auto;
+  padding: var(--sp-5) clamp(0.75rem, 4vw, 2rem) var(--sp-6);
 }
 
-.page-panel h1 {
+.main-content::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-block-start: 0;
+  inset-inline: calc(50% - 50vw);
+  height: var(--band);
+  background: linear-gradient(180deg, rgb(11 31 58 / 0.92), var(--navy-deep));
+}
+
+.page-panel {
+  padding: 0 0 var(--sp-4);
+}
+
+.page-panel h1,
+.swap-heading {
   margin: 0;
-  font-size: clamp(1.75rem, 5vw, 2.5rem);
-  line-height: 1.15;
+  color: var(--on-navy);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-bold);
+  line-height: 1.2;
+}
+
+.swap-heading {
+  margin-block-end: var(--sp-4);
 }
 
 .page-panel p {
-  margin: 0.75rem 0 0;
-  color: #47566a;
+  margin: var(--sp-2) 0 0;
+  color: var(--on-navy-2);
   line-height: 1.55;
+}
+
+/* --- shared surface, buttons and fields (page CSS only does layout) --- */
+.pool-card,
+.swap-card {
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+
+.pool-card h2,
+.swap-details h2 {
+  margin: 0 0 var(--sp-4);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+}
+
+.swap-small,
+.pool-options button,
+.pool-slippage select,
+.faucet-panel button {
+  min-height: 2.5rem;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-ctl);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  transition: background-color 120ms, border-color 120ms;
+}
+
+.swap-small:hover:not(:disabled),
+.pool-options button:hover:not(:disabled),
+.faucet-panel button:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.swap-small[aria-pressed='true'],
+.pool-options button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
+.swap-action,
+.pool-primary {
+  width: 100%;
+  min-height: 3rem;
+  margin-block-start: var(--sp-4);
+  padding: var(--sp-2) var(--sp-4);
+  border: 1px solid var(--accent);
+  border-radius: var(--r-ctl);
+  background: var(--accent);
+  color: var(--on-accent);
+  cursor: pointer;
+  font: inherit;
+  font-weight: var(--fw-bold);
+  transition: background-color 120ms;
+}
+
+.swap-action:hover:not(:disabled),
+.pool-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.swap-card button:disabled,
+.pool-card button:disabled,
+.faucet-panel button:disabled {
+  border-color: var(--line);
+  background: var(--well);
+  color: var(--ink-3);
+  cursor: default;
+}
+
+.pool-error {
+  padding: var(--sp-3);
+  border-radius: var(--r-ctl);
+  background: var(--bad-bg);
+  color: var(--bad);
+}
+
+.governance-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
 }
 
 @media (max-width: 46rem) {
