@@ -1,0 +1,11 @@
+.history-layout { display: grid; gap: 1rem; }
+.history-scroll { overflow-x: auto; }
+.history-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.history-table th, .history-table td { padding: 0.55rem 0.6rem; border-bottom: 1px solid #dce4ee; text-align: left; white-space: nowrap; }
+.history-receipt { display: inline-flex; align-items: center; gap: 0.6rem; }
+.history-audit { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.history-audit input { flex: 1 1 18rem; min-width: 0; min-height: 2.75rem; padding: 0 0.75rem; border: 1px solid #dce4ee; border-radius: 0.65rem; font: inherit; }
+.history-memo { display: grid; gap: 0.25rem; margin: 0 0 1rem; padding: 0.85rem; border-radius: 0.65rem; background: #f8fafc; overflow-wrap: anywhere; }
+.history-memo span { color: #47566a; font-size: 0.875rem; }
+.history-values dd { overflow-wrap: anywhere; }
+.history-download { display: inline-block; margin-block-start: 1rem; text-decoration: none; text-align: center; }
