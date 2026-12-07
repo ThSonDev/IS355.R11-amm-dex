@@ -160,6 +160,19 @@ Nguồn duy nhất của địa chỉ và ABI; frontend và backend chỉ đọc
 
 Nạp 4 biến Sepolia vào shell (`set -a; . ./.env; set +a`), thử `scripts/sepolia.sh --dry-run` (chỉ mô phỏng Deploy, không gửi giao dịch), rồi `scripts/sepolia.sh`: deploy, verify, seed, ghi `deployments/sepolia.json` và bảng contract. Địa chỉ ví và faucet: `docs/report-assets/sepolia-links.md`.
 
+### Backend trên Sepolia (QA-31)
+
+`scripts/sepolia-backend.sh` chạy Kubo và backend (cổng 8000) trỏ vào `deployments/sepolia.json`; không có Anvil và frontend. Dữ liệu ở `backend/data-sepolia/` (gitignore).
+
+```bash
+export SEPOLIA_RPC_URL=...                                              # URL RPC Sepolia
+export RECEIPT_ISSUER_PRIVATE_KEY=$(cast wallet private-key --account backend)   # chỉ trong shell, script không in và không ghi
+scripts/sepolia-backend.sh
+```
+
+Script kiểm tra chain id, ví có `RECEIPT_ISSUER_ROLE` và số dư gas trước khi chạy. Listener đọc `eth_getLogs` theo từng đoạn `LOG_CHUNK_BLOCKS` block (script mặc định 10, đủ cho Alchemy free). Từ `deployBlock` đến đầu chuỗi mất khoảng một lời gọi mỗi 10 block; script in block đầu chuỗi khi khởi động.
+`LISTENER_START_BLOCK=<block>` chỉ để bỏ qua đoạn bắt kịp này (chỉ dùng khi chưa có `listener_state.json`; swap trước block đó không có biên lai).
+
 ## 9. Lỗi hay gặp
 
 | Triệu chứng | Cách xử lý |
