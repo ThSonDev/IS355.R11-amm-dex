@@ -11,6 +11,7 @@ from backend.app.api.auth import router as auth_router
 from backend.app.api.health import router as health_router
 from backend.app.api.proposals import router as proposals_router
 from backend.app.api.receipts import router as receipts_router
+from backend.app.api.sandwich import router as sandwich_router
 from backend.app.chain.client import get_web3
 from backend.app.config import settings
 from backend.app.listener.swap_listener import SwapEventListener
@@ -87,3 +88,4 @@ app.include_router(health_router)
 app.include_router(auth_router)
 app.include_router(receipts_router)
 app.include_router(proposals_router)
+app.include_router(sandwich_router)

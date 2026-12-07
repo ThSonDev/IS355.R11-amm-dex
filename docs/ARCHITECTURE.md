@@ -509,6 +509,7 @@ Chạy trên laptop, `localhost:8000`. Ví backend là tài khoản riêng (#5),
 | `POST /receipts/memo` | Nhận `{txHash, memo, chữ ký}`. Chỉ nhận nếu người ký là `from` của tx |
 | `POST /receipts/key` | Kiểm tra chữ ký + quyền on-chain (mục 5.1); trả `K` |
 | `POST /proposals/upload` | Nhận file **PDF** + chữ ký. Kiểm tra `DEXToken.getVotes(addr) >= threshold`, upload, trả CID |
+| `GET /sandwich/check` | `?tokenIn=<địa chỉ TokenA/TokenB>&amountIn=<đơn vị gốc>&slippageBps=<0..5000>`: lợi nhuận tối đa của kẻ tấn công sandwich ở mức trượt giá đã chọn, và mức trượt giá lớn nhất còn khiến tấn công không có lãi (mục 6.1). Sai tham số: 400 |
 | `GET /quote` (tùy chọn) | Báo giá bằng web3.py, dùng để đối chiếu với frontend (khớp chữ "Web3.py" ở README TC2) |
 | `GET /health` | Kiểm tra RPC, IPFS, số dư ví backend |
 | `scripts/publish_tokenlist.py` | Upload logo + Token List lên Kubo, gọi `Registry.setTokenList` bằng ví Admin |
@@ -544,6 +545,17 @@ expiresAt: <expiresAt từ GET /auth/nonce, chép nguyên văn>
 Memo lưu trong `memos.json` chỉ để chờ biên lai: listener **xóa memo** sau khi `attachReceipt` được xác nhận, và chỉ **ghi con trỏ block** sau lúc đó (lỗi gửi thì block đó được xử lý lại ở lượt poll sau; Registry chặn trùng).
 
 Bí mật trong `.env` (không commit): `RECEIPT_ISSUER_PRIVATE_KEY`, `SERVER_MASTER_KEY`, `PINATA_JWT`, `AUDITOR_PUBLIC_KEY_PATH`.
+
+### 6.1 Nâng cấp nghiên cứu: tấn công sandwich (RES-A)
+
+Mọi công thức và số liệu bám theo Zhou, Qin, Torres, Le, Gervais, "High-Frequency Trading on Decentralized On-Chain Exchanges", **arXiv 2009.14021v1** (29/09/2020; số phương trình và số mục dưới đây là của bản v1, bản IEEE S&P 2021 có thể đánh số khác).
+
+- **Mô hình** (Phụ lục A-A, Eq. 6-14; mục III-C): kẻ tấn công A thấy giao dịch nạn nhân TV trong mempool, gửi TA1 (mua trước, giá gas cao hơn) và TA2 (bán sau, giá gas thấp hơn). Lợi nhuận = đầu ra TA2 - đầu vào TA1 (Eq. 14). Nạn nhân chỉ bị đẩy tới ngưỡng `amountOutMin` của mình (mục III-C, Hình 3). Bài báo không có công thức đóng cho điểm tối ưu mà đưa ra thủ tục (mục V): tìm nhị phân mức front-run lớn nhất còn giữ nạn nhân trên ngưỡng, rồi dò quanh đó vì phép chia nguyên.
+- **Ánh xạ sang `AMMPair`:** `feeBps` (uint16) là phần mười nghìn của **đầu vào**; `AMMRouter._amountOut` đúng là Eq. 4/7 với phí trên đầu vào. Ngưỡng trượt giá s ứng với `amountOutMin = floor(báo giá * (1 - s))`, đúng cách bài báo tính "unexpected slippage".
+- **Kiểm chứng với bài báo** (`backend/tests/test_sandwich.py`): bể 7.377,53 ETH / 1.099.040,91 SAI, nạn nhân 40 ETH, 0,5% trượt giá: A mua trước 18,59 ETH được 2.754,32 SAI, bán sau được 18,68 ETH, lãi 0,08 ETH sau chi phí 0,01 ETH (Hình 5); giao dịch nhỏ nhất còn lãi là 24,26 ETH (mục IV-A b, Hình 7). Trên Anvil (cổng riêng 9545), 15 ô (nạn nhân 100/500/1000 TKA, trượt giá 0,5/1/2/5/10%) cho kết quả **trùng khớp tuyệt đối** từng wei với mô hình; kết quả nằm ở `research/sandwich/results.csv` và `results.md`. Chạy lại: `python -m research.sandwich.run`.
+- **Phòng thủ khả thi trên thiết kế hiện tại** (Phụ lục C-A-1, mục IX): đặt trượt giá nhỏ hơn `s*(v, G)`, với G là chi phí của kẻ tấn công. Lợi nhuận gộp dương với mọi s > 0 nên `s*` phụ thuộc hoàn toàn vào G; endpoint trả `s*` cho G = 0,05 và 0,5 token. Đánh đổi (nêu trong bài báo): s quá nhỏ thì giao dịch dễ bị revert.
+- **Không thực hiện:** giới hạn đầu vào (C-A-2) cần sửa Router; commit-reveal thường vẫn bị sandwich theo xác suất theo chính bài báo (C-B-2a); thứ tự công bằng (Kelkar et al., C-B-1) cần tập nút được ủy quyền nên không còn permissionless; giao dịch bí mật (C-B-3) không che được trạng thái bể của AMM tích hằng số theo lập luận của bài báo. Thực thi theo lô/giá đồng nhất không nằm trong bài báo này nên không đánh giá.
+- **Giới hạn:** một kẻ tấn công, không thông đồng với thợ đào hay bundle riêng (ngoài mô hình mục III-B); khi có 2, 5, 10 kẻ tấn công cạnh tranh, bài báo mô phỏng lợi nhuận kỳ vọng giảm 51,0%, 81,4%, 91,5% (mục VII-C), nên `s*` tính cho một kẻ tấn công nghiêng về phía an toàn. Sandwich của nhà cung cấp thanh khoản (mục III-D, Eq. 15-33) để làm sau.
 
 ## 7. Frontend
 
@@ -595,7 +607,7 @@ Bí mật trong `.env` (không commit): `RECEIPT_ISSUER_PRIVATE_KEY`, `SERVER_MA
 - **Reentrancy:** `ReentrancyGuard` ở Pair và Staking; tuân thủ checks-effects-interactions; dùng `SafeERC20`.
 - **Inflation attack:** `MINIMUM_LIQUIDITY` chống tấn công của người nạp đầu.
 - **Kế toán theo số dư thực:** dựa trên `balanceOf` và k-check có phí, nên Pair an toàn kể cả khi bị gọi thẳng, không qua Router.
-- **Sandwich/MEV:** slippage + deadline giảm rủi ro nhưng không loại bỏ hoàn toàn (nêu trong báo cáo).
+- **Sandwich/MEV:** slippage + deadline giảm rủi ro nhưng không loại bỏ hoàn toàn (nêu trong báo cáo). Mô hình và số đo thật ở mục 6.1.
 - **Đổi phí:** trần `MAX_FEE_BPS = 1%` là lớp bảo vệ chính. Timelock cho người dùng thời gian phản ứng; trên demo thời gian này chỉ mang tính tượng trưng (60s).
 - **Non-custodial:** không có hàm rút tiền cho admin; quyền admin xem mục 4.8.
 - **Ví backend:** chỉ có `RECEIPT_ISSUER`. Lộ khóa thì kẻ tấn công có thể gắn biên lai giả, hoặc chiếm chỗ biên lai thật vì biên lai không ghi đè được. Tiền người dùng không bị ảnh hưởng.
@@ -724,6 +736,8 @@ Chi tiết `dev.sh`: mỗi bước chờ bước trước sẵn sàng (RPC trả
 - [ ] Xin Sepolia ETH cho ví deployer và ví backend.
 
 ## 15. Lịch sử thay đổi
+
+**RES-A (2026-12-07)**: thêm `GET /sandwich/check` và mục 6.1 (mô hình sandwich theo arXiv 2009.14021v1, kiểm chứng trên Anvil).
 
 **audit_cli report (2026-12-07)**: thêm lệnh `report` (mục 5.1 và 6), làm phần điểm cộng "file tổng hợp giao dịch lớn cho auditor" ở mục 12.
 
