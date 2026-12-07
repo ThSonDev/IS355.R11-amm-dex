@@ -18,6 +18,7 @@ export const walletConfig = createConfig({
   multiInjectedProviderDiscovery: false,
   transports: {
     [anvil.id]: http(),
-    [sepolia.id]: http(),
+    // viem's default Sepolia RPC (thirdweb) answers 429 to browser bursts; publicnode prunes old logs.
+    [sepolia.id]: http('https://sepolia.gateway.tenderly.co'),
   },
 })
