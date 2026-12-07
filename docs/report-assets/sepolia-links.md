@@ -35,3 +35,18 @@
 
 Block deploy: 12277309 · commit `38ab562`
 <!-- contracts:end -->
+
+## Giao dịch kiểm thử trên Sepolia (QA-31, 08/12)
+
+Ví kiểm thử [`0xd27D5Db94a9ac517dfF9d73B7AD77195D28A6932`](https://sepolia.etherscan.io/address/0xd27D5Db94a9ac517dfF9d73B7AD77195D28A6932), thao tác qua giao diện DApp + ví trình duyệt. Tất cả trạng thái Success. Các giao dịch `approve` không liệt kê.
+
+| # | Nghiệp vụ | Hàm | Block | Giao dịch |
+|---|---|---|---|---|
+| 1 | Faucet TKA | `TokenA.faucet()` | 12290534 | [`0x81bf5c07…96149a`](https://sepolia.etherscan.io/tx/0x81bf5c071554437b88d584e7915b0453b8c5ece2cfe3e426afa2761d9496149a) |
+| 2 | Faucet TKB | `TokenB.faucet()` | 12290537 | [`0x3aba125d…17320f`](https://sepolia.etherscan.io/tx/0x3aba125d2297123a1d77a0fff5b072817b5f3bb13c003884880d9ce27417320f) |
+| 3 | Nạp thanh khoản 100 TKA | `AMMRouter.addLiquidity` | 12290588 | [`0x47afa17a…63c4d1`](https://sepolia.etherscan.io/tx/0x47afa17a41f7d5184b09ce24867c9f339480025e880eccef664ad3c9e763c4d1) |
+| 4 | Swap 10 TKA → TKB | `AMMRouter.swapTokens` | 12290612 | [`0x5ead0761…a68888`](https://sepolia.etherscan.io/tx/0x5ead07619317e89b73a270ab986950cac53f00ea72e39527c970984a9ea68888) |
+| 5 | Stake LP | `StakingRewards.stake` | 12290618 | [`0xb2986318…4d6067`](https://sepolia.etherscan.io/tx/0xb29863186dd96730f314bee8e191cf1f4399b6aae1a4911e17e5cce2c54d6067) |
+| 6 | Nhận thưởng DEX | `StakingRewards.getReward` | 12290626 | [`0xccc104a7…e3403e`](https://sepolia.etherscan.io/tx/0xccc104a7bb5de17044f6a06825b66390db5b2f6b2bd3cc5d063f7241a5e3403e) |
+| 7 | Rút khỏi farm | `StakingRewards.exit` | 12290629 | [`0x309e3da1…1c6e3c`](https://sepolia.etherscan.io/tx/0x309e3da1e3b6edb7823f6c4ded777edf41417b3e54b58931c1c1cc6d531c6e3c) |
+| 8 | Rút 50% thanh khoản | `AMMRouter.removeLiquidity` | 12290632 | [`0xd8ceda7a…44cd8f`](https://sepolia.etherscan.io/tx/0xd8ceda7a95345d915123badb985f992453614500394af0b884973b2d4344cd8f) |
