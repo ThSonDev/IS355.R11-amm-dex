@@ -10,6 +10,7 @@ import { useTokenAllowance, useTokenBalance } from '../lib/useToken.ts'
 import { displaySwapAmount, minimumReceived, parseSlippage, prepareSwap, readSwapQuote } from './swapQuote.ts'
 import type { SwapQuote } from './swapQuote.ts'
 import { isLargeSwap, MEMO_LENGTH } from './receiptMemo.ts'
+import { SandwichRisk } from './SandwichRisk.tsx'
 import { useReceiptMemo } from './useReceiptMemo.ts'
 import './SwapPage.css'
 
@@ -371,6 +372,9 @@ export function SwapPage() {
           {slippageBps !== undefined && slippageBps > 500n && (
             <p className="swap-notice" data-tone="warning">High slippage. You may receive significantly less than the quote.</p>
           )}
+          <SandwichRisk tokenIn={token?.address} amountIn={amount} slippageBps={slippageBps}
+            fromSymbol={from.symbol} toSymbol={to.symbol} onUseSafe={(percent) => changeSlippage(percent, true)}
+          />
         </fieldset>
         <dl className="swap-minimum">
           <div>

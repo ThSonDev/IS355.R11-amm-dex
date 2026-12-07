@@ -162,6 +162,25 @@
   background: var(--warn-bg);
 }
 
+.swap-card [data-tone='ok'] {
+  color: var(--ok);
+  background: var(--ok-bg);
+}
+
+.swap-sandwich {
+  display: grid;
+  gap: var(--sp-2);
+  justify-items: start;
+}
+
+.swap-sandwich p {
+  margin: 0;
+}
+
+.swap-sandwich small {
+  color: var(--ink-2);
+}
+
 .swap-card [data-tone='danger'] {
   color: var(--bad);
   background: var(--bad-bg);
