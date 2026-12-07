@@ -17,6 +17,7 @@ import {
 import type { Amounts, PoolContracts } from './liquidity.ts'
 import { PoolDashboard } from './PoolDashboard.tsx'
 import { PoolFarm } from './PoolFarm.tsx'
+import { PriceChart } from './PriceChart.tsx'
 import { metrics, saveFeeBaseline } from './poolMetrics.ts'
 import './PoolPage.css'
 
@@ -309,6 +310,7 @@ function LiquidityForm({ chainId, wallet, deployBlock, contracts, staking }: {
           wallet={wallet} liquidity={walletLp.data} snapshot={pool}
         />
       )}
+      {pool && <PriceChart chainId={chainId} pair={contracts.pair} deployBlock={deployBlock} snapshot={pool} />}
       {staking ? <PoolFarm chainId={chainId} wallet={wallet} staking={staking} /> : (
         <section className="pool-card pool-farm" aria-labelledby="unavailable-farm-heading">
           <h2 id="unavailable-farm-heading">Farm</h2>

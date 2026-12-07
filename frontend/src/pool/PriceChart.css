@@ -1,0 +1,6 @@
+.price-chart { grid-column: 1 / -1; }
+.price-chart-stats { margin-block-end: 1rem; }
+.price-chart-svg { display: block; width: 100%; height: auto; max-height: 16rem; border: 1px solid #dce4ee; border-radius: 0.65rem; background: #f8fafc; }
+.price-chart-grid { stroke: #cbd5e1; stroke-width: 1; stroke-dasharray: 4 4; }
+.price-chart-line { fill: none; stroke: #174e92; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.price-chart-dot { fill: #174e92; }
