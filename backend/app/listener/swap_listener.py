@@ -132,6 +132,7 @@ class SwapEventListener:
         large_trade_bps: int = settings.large_trade_bps,
         memo_wait_seconds: float = settings.memo_wait_seconds,
         poll_interval_seconds: float = settings.poll_interval_seconds,
+        log_chunk_blocks: int = settings.log_chunk_blocks,
     ):
         self.w3 = w3
         self.router = router_contract
@@ -146,6 +147,7 @@ class SwapEventListener:
         self.large_trade_bps = large_trade_bps
         self.memo_wait_seconds = memo_wait_seconds
         self.poll_interval_seconds = poll_interval_seconds
+        self.log_chunk_blocks = max(1, log_chunk_blocks)
 
         self._chain_id: Optional[int] = None
         self._genesis_hash: Optional[str] = None
@@ -253,22 +255,25 @@ class SwapEventListener:
         if confirmed_to <= self.last_processed_block:
             return 0
 
-        from_block = self.last_processed_block + 1
-        events = await asyncio.to_thread(
-            lambda: self.router.events.SwapExecuted().get_logs(from_block=from_block, to_block=confirmed_to)
-        )
-
-        events_by_block: dict[int, list[dict[str, Any]]] = {}
-        for ev in events:
-            events_by_block.setdefault(int(ev["blockNumber"]), []).append(ev)
-
         processed_count = 0
-        for blk in range(from_block, confirmed_to + 1):
-            for ev in events_by_block.get(blk, []):
-                await self.process_swap_event(ev)
-                processed_count += 1
-            self.last_processed_block = blk
-            self.cursor_store.save(self._chain_id, self._genesis_hash, blk)
+        from_block = self.last_processed_block + 1
+        while from_block <= confirmed_to:
+            # Hosted RPCs cap the eth_getLogs range (Alchemy free tier: 10 blocks), so walk the gap in chunks.
+            to_block = min(from_block + self.log_chunk_blocks - 1, confirmed_to)
+            events = await asyncio.to_thread(
+                lambda: self.router.events.SwapExecuted().get_logs(from_block=from_block, to_block=to_block)
+            )
+            events_by_block: dict[int, list[dict[str, Any]]] = {}
+            for ev in events:
+                events_by_block.setdefault(int(ev["blockNumber"]), []).append(ev)
+
+            for blk in range(from_block, to_block + 1):
+                for ev in events_by_block.get(blk, []):
+                    await self.process_swap_event(ev)
+                    processed_count += 1
+                self.last_processed_block = blk
+                self.cursor_store.save(self._chain_id, self._genesis_hash, blk)
+            from_block = to_block + 1
 
         return processed_count
 
