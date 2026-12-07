@@ -3,6 +3,7 @@ import type { Address, Hash, Hex } from 'viem'
 import { getLogs } from 'viem/actions'
 import type { Config } from 'wagmi'
 import { getBlock, readContracts } from 'wagmi/actions'
+import { LOG_CHUNK_BLOCKS } from '../lib/logChunk.ts'
 
 // ARCHITECTURE 4.6: the Governor, its Timelock, the DEX token (votes) and AMMPair.setFee.
 export const governorAbi = parseAbi([
@@ -145,7 +146,7 @@ export async function readGovernance(config: Config, chainId: number, c: Governa
 }
 
 const proposalCreated = governorAbi[0]
-const LOG_RANGE = 2_000n
+const LOG_RANGE = LOG_CHUNK_BLOCKS - 1n
 
 /** All proposals since deployment, newest first, with their state and tallies at the latest block. */
 export async function readProposals(
