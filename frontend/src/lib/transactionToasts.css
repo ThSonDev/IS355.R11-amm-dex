@@ -13,19 +13,23 @@
 .transaction-toast {
   position: relative;
   padding: 0.85rem 2.5rem 0.85rem 0.85rem;
-  border: 1px solid #dce4ee;
-  border-radius: 0.65rem;
-  background: #fff;
-  color: #154889;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--r-ctl);
+  background: var(--surface);
+  box-shadow: var(--shadow-menu);
+  color: var(--ink);
   overflow-wrap: anywhere;
 }
 
 .transaction-toast[data-phase='success'] {
-  color: #166345;
+  border-left-color: var(--ok);
+  color: var(--ok);
 }
 
 .transaction-toast[data-phase='error'] {
-  color: #8b2531;
+  border-left-color: var(--bad);
+  color: var(--bad);
 }
 
 .transaction-toast p,
@@ -42,8 +46,8 @@
   inset-inline-end: 0.5rem;
   padding: 0.15rem 0.4rem;
   border: 0;
-  border-radius: 0.25rem;
-  background: #f1f5f9;
+  border-radius: var(--r-ctl);
+  background: var(--well);
   color: inherit;
   font: inherit;
   cursor: pointer;
