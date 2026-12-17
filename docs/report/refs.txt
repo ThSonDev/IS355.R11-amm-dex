@@ -1,0 +1,30 @@
+nakamoto | S. Nakamoto, "Bitcoin: A peer-to-peer electronic cash system," 2008. [Trực tuyến]. Địa chỉ: <https://bitcoin.org/bitcoin.pdf> (truy cập 12/2026).
+buterin | V. Buterin, "Ethereum: A next-generation smart contract and decentralized application platform," white paper, 2014. [Trực tuyến]. Địa chỉ: <https://ethereum.org/en/whitepaper/> (truy cập 12/2026).
+wood | G. Wood, "Ethereum: A secure decentralised generalised transaction ledger," Ethereum Yellow Paper, Shanghai version, 2025. [Trực tuyến]. Địa chỉ: <https://ethereum.github.io/yellowpaper/paper.pdf> (truy cập 12/2026).
+uniswapv2 | H. Adams, N. Zinsmeister, D. Robinson, "Uniswap v2 Core," white paper, Mar. 2020. [Trực tuyến]. Địa chỉ: <https://app.uniswap.org/whitepaper.pdf> (truy cập 12/2026).
+angeris | G. Angeris, T. Chitra, "Improved price oracles: Constant function market makers," in Proc. 2nd ACM Conf. Advances in Financial Technologies (AFT), 2020, doi: 10.1145/3419614.3423251. arXiv:2003.10001.
+zhou | L. Zhou, K. Qin, C. F. Torres, D. V. Le, A. Gervais, "High-frequency trading on decentralized on-chain exchanges," in Proc. IEEE Symp. Security and Privacy (S&P), 2021. Bản Nhóm sử dụng: arXiv:2009.14021v1, 29/09/2020.
+daian | P. Daian et al., "Flash Boys 2.0: Frontrunning, transaction reordering, and consensus instability in decentralized exchanges," in Proc. IEEE Symp. Security and Privacy (S&P), 2020. arXiv:1904.05234.
+lvr | J. Milionis, C. C. Moallemi, T. Roughgarden, A. L. Zhang, "Automated market making and loss-versus-rebalancing," arXiv:2208.06046v6, 2026.
+lvrfee | J. Milionis, C. C. Moallemi, T. Roughgarden, "Automated market making and arbitrage profits in the presence of fees," arXiv:2305.14604v2, 2025.
+eip20 | F. Vogelsteller, V. Buterin, "EIP-20: Token standard," Ethereum Improvement Proposals, no. 20, 2015. [Trực tuyến]. Địa chỉ: <https://eips.ethereum.org/EIPS/eip-20> (truy cập 12/2026).
+eip2612 | M. Lundfall, "EIP-2612: Permit extension for EIP-20 signed approvals," Ethereum Improvement Proposals, no. 2612, 2020. [Trực tuyến]. Địa chỉ: <https://eips.ethereum.org/EIPS/eip-2612> (truy cập 12/2026).
+eip191 | M. H. Swende, N. Johnson, "EIP-191: Signed data standard," Ethereum Improvement Proposals, no. 191, 2016. [Trực tuyến]. Địa chỉ: <https://eips.ethereum.org/EIPS/eip-191> (truy cập 12/2026).
+eip4361 | W. Chang, G. Rocco, B. Millegan, N. Johnson, O. Terbu, "EIP-4361: Sign-In with Ethereum," Ethereum Improvement Proposals, no. 4361, 2021. [Trực tuyến]. Địa chỉ: <https://eips.ethereum.org/EIPS/eip-4361> (truy cập 12/2026).
+ipfs | J. Benet, "IPFS – Content addressed, versioned, P2P file system," arXiv:1407.3561, 2014.
+ferraiolo | D. F. Ferraiolo, D. R. Kuhn, "Role-based access controls," in Proc. 15th National Computer Security Conf., Baltimore, MD, USA, Oct. 1992, pp. 554–563.
+sandhu | R. S. Sandhu, E. J. Coyne, H. L. Feinstein, C. E. Youman, "Role-based access control models," IEEE Computer, vol. 29, no. 2, pp. 38–47, Feb. 1996.
+aes | National Institute of Standards and Technology, "Advanced Encryption Standard (AES)," FIPS PUB 197, Nov. 2001 (cập nhật 05/2023).
+gcm | M. Dworkin, "Recommendation for block cipher modes of operation: Galois/Counter Mode (GCM) and GMAC," NIST SP 800-38D, Nov. 2007.
+hkdf | H. Krawczyk, P. Eronen, "HMAC-based extract-and-expand key derivation function (HKDF)," RFC 5869, IETF, May 2010.
+rsa | K. Moriarty, B. Kaliski, J. Jonsson, A. Rusch, "PKCS #1: RSA cryptography specifications version 2.2," RFC 8017, IETF, Nov. 2016.
+uml | Object Management Group, "OMG Unified Modeling Language (UML), Version 2.5.1," formal/17-12-05, Dec. 2017.
+oz | OpenZeppelin, "OpenZeppelin Contracts 5.x documentation." [Trực tuyến]. Địa chỉ: <https://docs.openzeppelin.com/contracts/5.x/> (truy cập 12/2026).
+foundry | Foundry, "Foundry documentation (The Foundry Book)." [Trực tuyến]. Địa chỉ: <https://getfoundry.sh/> (truy cập 12/2026).
+solidity | Solidity Team, "Solidity documentation, version 0.8.30." [Trực tuyến]. Địa chỉ: <https://docs.soliditylang.org/en/v0.8.30/> (truy cập 12/2026).
+tokenlists | Uniswap, "Token Lists." [Trực tuyến]. Địa chỉ: <https://tokenlists.org/> (truy cập 12/2026).
+ipfsdocs | IPFS, "IPFS documentation – Kubo." [Trực tuyến]. Địa chỉ: <https://docs.ipfs.tech/install/command-line/> (truy cập 12/2026).
+web3py | web3.py, "web3.py documentation." [Trực tuyến]. Địa chỉ: <https://web3py.readthedocs.io/> (truy cập 12/2026).
+fastapi | FastAPI, "FastAPI documentation." [Trực tuyến]. Địa chỉ: <https://fastapi.tiangolo.com/> (truy cập 12/2026).
+wagmi | wagmi, "wagmi documentation." [Trực tuyến]. Địa chỉ: <https://wagmi.sh/> (truy cập 12/2026).
+networks | Ethereum Foundation, "Networks," ethereum.org. [Trực tuyến]. Địa chỉ: <https://ethereum.org/en/developers/docs/networks/> (truy cập 12/2026).

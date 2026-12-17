@@ -1,0 +1,21 @@
+digraph RBAC {
+  graph [rankdir=LR, pad=0.3, nodesep=0.25, ranksep=1.1, fontname="Times New Roman", fontsize=16, newrank=true];
+  node  [fontname="Times New Roman", fontsize=15, shape=box, style="rounded,filled", color="#1f2d4d", fillcolor="#eef3fb"];
+  edge  [color="#1f2d4d", arrowhead=vee, arrowsize=0.7];
+  subgraph cluster_acc { label="Tài khoản"; style="rounded"; color="#8090b0";
+    admin [label="Ví quản trị"]; backend [label="Ví backend"]; auditor [label="Ví kiểm toán"];
+    gov [label="Governor"]; tl [label="Timelock"]; anyone [label="Bất kỳ ai"]; }
+  node [shape=box, style="filled", fillcolor="#1f2d4d", fontcolor="white"];
+  subgraph cluster_roles { label="Vai trò"; style="rounded"; color="#8090b0";
+    r_admin [label="DEFAULT_ADMIN\n(Registry)"]; r_tlm [label="TOKEN_LIST_MANAGER"]; r_ri [label="RECEIPT_ISSUER"]; r_aud [label="AUDITOR"];
+    r_prop [label="PROPOSER, CANCELLER\n(Timelock)"]; r_exec [label="EXECUTOR\n(Timelock)"];
+    r_fee [label="FEE_SETTER\n(pool)"]; r_rd [label="REWARD_DISTRIBUTOR\n(staking)"]; }
+  node [shape=box, style="rounded,filled", fillcolor="#f7f9fd", fontcolor="black"];
+  subgraph cluster_perm { label="Quyền (hàm được gọi)"; style="rounded"; color="#8090b0";
+    p_grant [label="Cấp, thu hồi vai trò"]; p_tl [label="Ghi CID danh sách token"]; p_rc [label="Ghi biên lai\n(txHash, trader, CID)"];
+    p_key [label="Xin khóa đọc mọi biên lai\n(backend kiểm tra)"]; p_q [label="Xếp hàng, hủy đề xuất"]; p_ex [label="Thực thi đề xuất"];
+    p_fee [label="Đổi phí (≤ 1%)"]; p_rw [label="Mở kỳ thưởng mới"]; }
+  admin -> {r_admin r_tlm}; backend -> r_ri; auditor -> r_aud [style=dashed, label=" cấp/thu\n trong demo", fontname="Times New Roman", fontsize=13];
+  gov -> r_prop; anyone -> r_exec; tl -> {r_fee r_rd};
+  r_admin -> p_grant; r_tlm -> p_tl; r_ri -> p_rc; r_aud -> p_key; r_prop -> p_q; r_exec -> p_ex; r_fee -> p_fee; r_rd -> p_rw;
+}

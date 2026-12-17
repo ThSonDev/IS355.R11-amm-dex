@@ -1,0 +1,34 @@
+graph UC2 {
+  graph [layout=neato, splines=line, pad=0.3, outputorder=nodesfirst];
+  node  [fontname="Times New Roman", fontsize=16];
+  edge  [fontname="Times New Roman", fontsize=14, color="#1f2d4d", fontcolor="#1f2d4d"];
+  sys [shape=box, style=rounded, color="#1f2d4d", penwidth=1.4, label="Hệ thống AMM DEX", labelloc=t, fontsize=18,
+       pos="6.75,5.2!", width=7.7, height=10.4, fixedsize=true];
+  node [shape=none, image="actor.png", imagepos=tc, labelloc=b, width=1.8, height=1.45, fixedsize=true];
+  holder [label="Người nắm giữ\ntoken DEX", pos="0,8.0!"];
+  trader [label="Người giao dịch",        pos="0,4.7!", height=1.25];
+  auditor[label="Kiểm toán viên",         pos="0,2.2!", height=1.25];
+  backend[label="Backend\n(hệ thống)",    pos="12.7,6.3!"];
+  admin  [label="Quản trị viên",          pos="12.7,1.2!", height=1.25];
+  node [shape=ellipse, image="", style=filled, fillcolor="#eef3fb", color="#1f2d4d", width=2.6, height=0.75, labelloc=c];
+  delegate[label="Ủy quyền phiếu\n(delegate)",   pos="4.6,9.6!"];
+  propose [label="Tạo đề xuất",                 pos="4.6,8.5!"];
+  vote    [label="Bỏ phiếu",                    pos="4.6,7.4!"];
+  execute [label="Xếp hàng và\nthực thi đề xuất", pos="4.6,6.3!"];
+  mine    [label="Xem biên lai\ncủa mình",       pos="4.6,4.7!"];
+  all     [label="Xem mọi biên lai",            pos="4.6,3.3!"];
+  report  [label="Xuất báo cáo\nkiểm toán",      pos="4.6,1.9!"];
+  pdf     [label="Tải tài liệu PDF\nlên IPFS",   pos="8.9,8.5!"];
+  sign    [label="Ký xác thực bằng ví",         pos="8.9,4.0!", width=2.8];
+  role    [label="Cấp, thu hồi vai trò",        pos="8.9,1.9!", width=2.8];
+  tlist   [label="Cập nhật danh sách token",    pos="8.9,0.8!", width=3.1];
+  holder -- {delegate propose vote execute};
+  trader -- mine;
+  auditor -- {all report};
+  backend -- {pdf sign};
+  admin -- {role tlist};
+  edge [style=dashed, dir=forward, arrowhead=vee];
+  propose -- pdf  [label="«include»"];
+  mine -- sign    [label="«include»"];
+  all -- sign     [label="«include»"];
+}
