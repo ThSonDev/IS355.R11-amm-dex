@@ -1,0 +1,38 @@
+digraph ACT2 {
+  graph [layout=neato, splines=line, pad=0.3, outputorder=nodesfirst];
+  node  [fontname="Times New Roman", fontsize=15];
+  edge  [fontname="Times New Roman", fontsize=13, color="#1f2d4d", fontcolor="#1f2d4d", arrowhead=vee, arrowsize=0.8];
+  node [shape=box, style="filled", fillcolor="#f7f9fd", color="#1f2d4d", fixedsize=true, width=3.4, height=11.2, labelloc=t, fontsize=17, penwidth=1.2];
+  l1 [label="Người đề xuất",              pos="0,6.9!"];
+  l2 [label="Backend và IPFS",            pos="3.6,6.9!"];
+  l3 [label="Governor",                   pos="7.2,6.9!"];
+  l4 [label="Người nắm giữ DEX",          pos="10.8,6.9!"];
+  l5 [label="Timelock và pool",           pos="14.4,6.9!"];
+  node [shape=box, style="rounded,filled", fillcolor="#eef3fb", width=2.9, height=0.75, fixedsize=false, labelloc=c, fontsize=15];
+  s  [shape=circle, style=filled, fillcolor="#1f2d4d", label="", width=0.3, height=0.3, fixedsize=true, pos="0,11.9!"];
+  p1 [label="Soạn tài liệu PDF,\nký và gửi lên", pos="0,11.1!"];
+  b1 [label="Kiểm tra số phiếu\ncủa người gửi", pos="3.6,11.1!"];
+  d1 [shape=diamond, label="≥ 1.000 DEX?", width=1.9, height=0.9, fixedsize=true, pos="3.6,9.9!"];
+  x1 [label="Từ chối tải lên", pos="0,9.9!"];
+  e1 [shape=doublecircle, style=filled, fillcolor="#1f2d4d", label="", width=0.22, height=0.22, fixedsize=true, pos="0,9.1!"];
+  b2 [label="Lưu PDF lên IPFS,\ntrả về CID", pos="3.6,8.7!"];
+  p2 [label="Gửi đề xuất (lệnh đổi phí,\nmô tả kèm CID)", pos="0,7.6!", width=3.1];
+  g1 [label="Kiểm tra ngưỡng,\ntạo đề xuất", pos="7.2,7.6!"];
+  g2 [label="Chờ votingDelay,\nmở bỏ phiếu", pos="7.2,6.5!"];
+  v1 [label="Bỏ phiếu Thuận /\nChống / Trắng", pos="10.8,6.5!"];
+  d2 [shape=diamond, label="Đủ quorum 4%\nvà Thuận > Chống?", width=2.7, height=1.2, fixedsize=true, pos="7.2,5.0!"];
+  x2 [label="Đề xuất thất bại", pos="7.2,3.6!"];
+  e2 [shape=doublecircle, style=filled, fillcolor="#1f2d4d", label="", width=0.22, height=0.22, fixedsize=true, pos="7.2,2.8!"];
+  t1 [label="Xếp hàng,\nchờ minDelay", pos="14.4,5.0!"];
+  t2 [label="Thực thi: kiểm tra\nFEE_SETTER, phí ≤ 1%", pos="14.4,3.8!"];
+  t3 [label="Cập nhật phí\ncủa pool", pos="14.4,2.6!"];
+  e3 [shape=doublecircle, style=filled, fillcolor="#1f2d4d", label="", width=0.22, height=0.22, fixedsize=true, pos="14.4,1.8!"];
+  s -> p1 -> b1 -> d1;
+  d1 -> x1 [label="không"]; x1 -> e1;
+  d1 -> b2 [label="có"];
+  b2 -> p2 -> g1 -> g2 -> v1;
+  v1 -> d2 [label="hết votingPeriod"];
+  d2 -> x2 [label="không"]; x2 -> e2;
+  d2 -> t1 [label="có"];
+  t1 -> t2 -> t3 -> e3;
+}

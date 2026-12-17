@@ -1,0 +1,31 @@
+digraph CRYPTO {
+  graph [rankdir=TB, pad=0.3, nodesep=0.35, ranksep=0.45, fontname="Times New Roman", fontsize=16, newrank=true];
+  node  [fontname="Times New Roman", fontsize=15, shape=box, style="rounded,filled", color="#1f2d4d", fillcolor="#eef3fb"];
+  edge  [fontname="Times New Roman", fontsize=13, color="#1f2d4d", fontcolor="#1f2d4d", arrowhead=vee, arrowsize=0.8];
+  subgraph cluster_create { label="Tạo biên lai (backend)"; style=rounded; color="#8090b0";
+    mk  [label="Khóa chủ\n(bí mật của server)", shape=note, fillcolor="#fff4d6"];
+    tx  [label="txHash"];
+    hk  [label="HKDF-SHA256"];
+    K   [label="Khóa biên lai K\n(32 byte)", shape=note, fillcolor="#fff4d6"];
+    rc  [label="Nội dung biên lai\n+ ghi chú đối soát"];
+    aes [label="AES-256-GCM\n(IV ngẫu nhiên 12 byte)"];
+    pub [label="Khóa công khai\nkiểm toán viên", shape=note, fillcolor="#fff4d6"];
+    rsa [label="RSA-OAEP-SHA256"];
+    env [label="Envelope JSON\n(iv, bản mã, K đã bọc)"];
+  }
+  ipfs [label="IPFS\n(trả về CID)", fillcolor="#f7f9fd"];
+  chain[label="Registry on-chain\n(txHash → trader, CID)", fillcolor="#f7f9fd"];
+  subgraph cluster_read { label="Đọc biên lai"; style=rounded; color="#8090b0";
+    sig [label="Người giao dịch / kiểm toán viên\nký tin nhắn (nonce 1 lần, 5 phút)"];
+    chk [label="Backend kiểm tra on-chain:\nlà trader hoặc có AUDITOR?"];
+    web [label="Trình duyệt nhận K,\ngiải mã bằng Web Crypto"];
+    priv[label="Khóa bí mật kiểm toán viên\n(chỉ trên máy kiểm toán viên)", shape=note, fillcolor="#fff4d6"];
+    deny [label="Từ chối (403)", fillcolor="#fbe9e9"];
+    off [label="Công cụ kiểm toán ngoại tuyến:\nmở K đã bọc, giải mã, xuất CSV"];
+  }
+  mk -> hk; tx -> hk; hk -> K; K -> aes; rc -> aes; aes -> env; K -> rsa; pub -> rsa; rsa -> env;
+  env -> ipfs; ipfs -> chain [label="backend ghi CID"];
+  chain -> sig [style=dashed, label="đọc CID"]; sig -> chk; chk -> web [label="đúng: trả K"];
+  chk -> deny [label="sai"];
+  priv -> off; ipfs -> off [style=dashed, label="tải envelope"]; ipfs -> web [style=dashed, label="tải envelope"];
+}

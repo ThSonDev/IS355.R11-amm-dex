@@ -1,0 +1,38 @@
+digraph ACT1 {
+  graph [layout=neato, splines=line, pad=0.3, outputorder=nodesfirst];
+  node  [fontname="Times New Roman", fontsize=15];
+  edge  [fontname="Times New Roman", fontsize=13, color="#1f2d4d", fontcolor="#1f2d4d", arrowhead=vee, arrowsize=0.8];
+  node [shape=box, style="filled", fillcolor="#f7f9fd", color="#1f2d4d", fixedsize=true, width=3.7, height=13.2, labelloc=t, fontsize=17, penwidth=1.2];
+  l1 [label="Người giao dịch\n(giao diện web + ví)", pos="0,6.9!"];
+  l2 [label="Smart contract",                         pos="3.9,6.9!"];
+  l3 [label="Backend",                                pos="7.8,6.9!"];
+  l4 [label="IPFS",                                   pos="11.7,6.9!"];
+  node [shape=box, style="rounded,filled", fillcolor="#eef3fb", width=3.1, height=0.75, fixedsize=false, labelloc=c, fontsize=15];
+  s  [shape=circle, style=filled, fillcolor="#1f2d4d", label="", width=0.3, height=0.3, fixedsize=true, pos="0,12.4!"];
+  a1 [label="Nhập lượng, ghi chú;\nxem báo giá, cảnh báo", pos="0,11.5!"];
+  a2 [label="Approve và ký\ngiao dịch swap", pos="0,10.3!"];
+  c1 [label="Kiểm tra hạn chót, trượt giá;\ntính theo x·y = k", pos="3.9,10.3!"];
+  d1 [shape=diamond, label="Hợp lệ?", width=1.5, height=0.9, fixedsize=true, pos="3.9,9.1!"];
+  f1 [label="Giao dịch bị hủy,\nbáo lỗi", pos="0,9.1!"];
+  e1 [shape=doublecircle, style=filled, fillcolor="#1f2d4d", label="", width=0.22, height=0.22, fixedsize=true, pos="0,8.2!"];
+  c2 [label="Chuyển token,\nphát sự kiện swap", pos="3.9,7.9!"];
+  b1 [label="Nghe sự kiện,\nchờ 1 block xác nhận", pos="7.8,7.9!"];
+  d2 [shape=diamond, label="≥ 2% pool?", width=1.7, height=0.9, fixedsize=true, pos="7.8,6.7!"];
+  e2 [shape=doublecircle, style=filled, fillcolor="#1f2d4d", label="", width=0.22, height=0.22, fixedsize=true, pos="9.25,6.7!"];
+  b2 [label="Chờ ghi chú (≤ 10 giây),\ntạo nội dung biên lai", pos="7.8,5.6!"];
+  b3 [label="Mã hóa AES-256-GCM,\nbọc khóa bằng RSA", pos="7.8,4.5!"];
+  i1 [label="Lưu envelope,\ntrả về CID", pos="11.7,4.5!", width=2.6];
+  b4 [label="Ghi biên lai\n(txHash, trader, CID)", pos="7.8,3.4!"];
+  c3 [label="Kiểm tra vai trò\nRECEIPT_ISSUER, lưu", pos="3.9,3.4!"];
+  a3 [label="Mở trang Lịch sử,\nký xin khóa", pos="0,2.4!"];
+  b5 [label="Kiểm tra quyền on-chain,\ntrả khóa", pos="7.8,2.4!"];
+  a4 [label="Tải envelope, giải mã,\nxem biên lai", pos="0,1.35!"];
+  e3 [shape=doublecircle, style=filled, fillcolor="#1f2d4d", label="", width=0.22, height=0.22, fixedsize=true, pos="0,0.65!"];
+  s -> a1 -> a2 -> c1 -> d1;
+  d1 -> f1 [label="không"]; f1 -> e1;
+  d1 -> c2 [label="có"];
+  c2 -> b1 -> d2;
+  d2 -> e2 [label="không"];
+  d2 -> b2 [label="có"];
+  b2 -> b3 -> i1 -> b4 -> c3 -> a3 -> b5 -> a4 -> e3;
+}

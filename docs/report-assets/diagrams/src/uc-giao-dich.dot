@@ -1,0 +1,36 @@
+graph UC1 {
+  graph [layout=neato, splines=line, fontname="Times New Roman", pad=0.3, outputorder=nodesfirst];
+  node  [fontname="Times New Roman", fontsize=16];
+  edge  [fontname="Times New Roman", fontsize=14, color="#1f2d4d", fontcolor="#1f2d4d"];
+  sys [shape=box, style=rounded, color="#1f2d4d", penwidth=1.4, label="Hệ thống AMM DEX", labelloc=t, fontsize=18,
+       pos="6.7,5.35!", width=7.6, height=10.4, fixedsize=true];
+  node [shape=none, image="actor.png", imagepos=tc, labelloc=b, width=1.6, height=1.25, fixedsize=true];
+  user   [label="Người dùng",               pos="0,8.5!"];
+  trader [label="Người giao dịch",          pos="0.7,5.2!"];
+  lp     [label="Nhà cung cấp\nthanh khoản", pos="-0.7,1.6!", height=1.45];
+  backend[label="Backend\n(hệ thống)",      pos="12.6,4.6!", height=1.45];
+  node [shape=ellipse, image="", style=filled, fillcolor="#eef3fb", color="#1f2d4d", width=2.5, height=0.75, labelloc=c];
+  ket_noi [label="Kết nối ví",                 pos="4.6,9.6!"];
+  faucet  [label="Nhận token thử (faucet)",    pos="4.6,8.6!", width=2.9];
+  xem     [label="Xem pool, giá, lịch sử",     pos="4.6,7.6!", width=2.9];
+  swap    [label="Hoán đổi token",             pos="4.6,5.5!"];
+  them    [label="Thêm thanh khoản",           pos="4.6,2.9!"];
+  rut     [label="Rút thanh khoản",            pos="4.6,1.85!"];
+  stake   [label="Stake LP, nhận thưởng",      pos="4.6,0.8!", width=2.8];
+  sandwich[label="Kiểm tra rủi ro\nsandwich",  pos="8.9,7.3!"];
+  memo    [label="Nhập ghi chú\nđối soát",     pos="8.9,6.1!"];
+  bienlai [label="Tạo biên lai\nmã hóa",       pos="8.9,4.6!"];
+  approve [label="Cấp quyền chi token\n(approve)", pos="4.6,4.2!", width=2.8];
+  user -- {ket_noi faucet xem};
+  trader -- swap;
+  lp -- {them rut stake};
+  bienlai -- backend;
+  edge [dir=forward, arrowhead=empty];
+  trader -- user; lp -- user;
+  edge [style=dashed, arrowhead=vee];
+  swap -- approve [label="«include»"];
+  them -- approve [label="«include»"];
+  sandwich -- swap [label="«extend»"];
+  memo -- swap [label="«extend»"];
+  bienlai -- swap [label="«extend»\n[lượng vào ≥ 2% pool]"];
+}

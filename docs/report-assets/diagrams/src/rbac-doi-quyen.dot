@@ -1,0 +1,13 @@
+digraph LIFE {
+  graph [rankdir=LR, pad=0.3, nodesep=0.5, ranksep=0.9];
+  node  [fontname="Times New Roman", fontsize=15, shape=box, style="rounded,filled", color="#1f2d4d", fillcolor="#eef3fb"];
+  edge  [fontname="Times New Roman", fontsize=13, color="#1f2d4d", fontcolor="#1f2d4d", arrowhead=vee, arrowsize=0.8];
+  s  [shape=circle, style=filled, fillcolor="#1f2d4d", label="", width=0.25, height=0.25, fixedsize=true];
+  a  [label="Ví chỉ là\nngười giao dịch\n(chỉ xem biên lai của mình)"];
+  b  [label="Ví có thêm vai trò\nAUDITOR\n(xem được mọi biên lai)"];
+  c  [label="Ví trở lại\nngười giao dịch\n(bị từ chối khi xin khóa)"];
+  s -> a;
+  a -> b [label="Quản trị viên gọi\ngrantRole(AUDITOR, ví)"];
+  b -> c [label="Quản trị viên gọi\nrevokeRole(AUDITOR, ví)"];
+  c -> b [label="cấp lại khi cần", style=dashed, constraint=false];
+}

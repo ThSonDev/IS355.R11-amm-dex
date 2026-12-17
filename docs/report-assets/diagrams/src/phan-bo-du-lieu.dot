@@ -1,0 +1,27 @@
+digraph DATA {
+  graph [layout=neato, splines=line, pad=0.3, overlap=true];
+  node  [fontname="Times New Roman", fontsize=15, shape=plain];
+  edge  [fontname="Times New Roman", fontsize=14, color="#1f2d4d", fontcolor="#1f2d4d", arrowhead=vee, arrowsize=0.8, penwidth=1.2];
+  ui [pos="6,10.0!", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#1f2d4d" BGCOLOR="#eef3fb">
+    <TR><TD BGCOLOR="#1f2d4d"><FONT COLOR="white" POINT-SIZE="17"><B>Người dùng: giao diện web + ví MetaMask</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><B>Lưu:</B> khóa riêng của ví (trong MetaMask, hệ thống không thấy)</TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><B>Chạy:</B> báo giá, ký giao dịch, giải mã và hiển thị biên lai</TD></TR></TABLE>>];
+  be [pos="0,6.0!", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#1f2d4d" BGCOLOR="#eef3fb">
+    <TR><TD BGCOLOR="#1f2d4d"><FONT COLOR="white" POINT-SIZE="17"><B>Backend (off-chain)</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><B>Lưu:</B> khóa chủ (bí mật), nonce đăng nhập,<BR ALIGN="LEFT"/>ghi chú tạm, vị trí block đã đọc</TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><B>Chạy:</B> nghe sự kiện swap, mã hóa biên lai,<BR ALIGN="LEFT"/>cấp khóa sau khi kiểm quyền,<BR ALIGN="LEFT"/>kiểm tra rủi ro sandwich, nhận PDF</TD></TR></TABLE>>];
+  bc [pos="12,6.0!", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#1f2d4d" BGCOLOR="#eef3fb">
+    <TR><TD BGCOLOR="#1f2d4d"><FONT COLOR="white" POINT-SIZE="17"><B>Blockchain (smart contract)</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><B>Lưu:</B> số dư token, reserve, LP, phí, stake,<BR ALIGN="LEFT"/>phiếu bầu, đề xuất, vai trò,<BR ALIGN="LEFT"/>CID danh sách token, (txHash → trader, CID)</TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><B>Chạy:</B> swap x·y = k, mint/burn LP, kiểm tra quyền,<BR ALIGN="LEFT"/>faucet, tính thưởng, bỏ phiếu, timelock</TD></TR></TABLE>>];
+  ip [pos="6,0!", label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#1f2d4d" BGCOLOR="#eef3fb">
+    <TR><TD BGCOLOR="#1f2d4d"><FONT COLOR="white" POINT-SIZE="17"><B>IPFS</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><B>Lưu:</B> danh sách token (JSON), logo (SVG),<BR ALIGN="LEFT"/>đề xuất (PDF), biên lai đã mã hóa (JSON)</TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><B>Chạy:</B> không chạy logic; định danh file bằng CID</TD></TR></TABLE>>];
+  ui -> bc [label="gửi giao dịch,\nđọc trạng thái"];
+  ui -> be [label="ký xin khóa,\ngửi ghi chú, PDF"];
+  be -> bc [label="nghe sự kiện, ghi biên lai,\nkiểm tra vai trò"];
+  be -> ip [label="tải file lên"];
+  ip -> ui [label="tải file về\nqua gateway"];
+  bc -> ip [style=dashed, label="giữ con trỏ CID"];
+}
